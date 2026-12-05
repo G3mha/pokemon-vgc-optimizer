@@ -2,10 +2,13 @@
 
 The repo ships the result (data/raw/regE_replays.jsonl.gz), so reproducing the
 experiment never needs this. Each record keeps only what parsing needs: replay id,
-timestamps, ladder ratings, the team-preview lines and the result. Usernames and the
-turn-by-turn log are dropped.
+timestamps, ladder ratings, the team-preview lines, the result, and a hash of each
+player's Showdown id so matches can be grouped by player. Usernames and the
+turn-by-turn log are dropped. The hash is for grouping, not anonymity: the replay id
+opens the public replay, usernames included.
 """
 import gzip
+import hashlib
 import http.client
 import io
 import json
@@ -55,6 +58,10 @@ def _toid(name):
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+def player_hash(name):
+    return hashlib.sha256(_toid(name).encode()).hexdigest()[:12]
+
+
 def compact(replay):
     names, elo, poke, win, tie, played_at = {}, {}, [], None, False, None
     for line in replay["log"].split("\n"):
@@ -80,6 +87,7 @@ def compact(replay):
         "rating": replay.get("rating"),
         "elo": [elo.get("p1"), elo.get("p2")],
         "winner": winner,
+        "players": [player_hash(names[s]) if s in names else None for s in ("p1", "p2")],
         "poke": poke,
     }
 
@@ -102,11 +110,12 @@ def _read_partial():
     return records
 
 
-def collect(workers=3):
+def collect(workers=3, ids=None):
+    """Fetch every listed replay, or exactly `ids` (to refresh a snapshot without changing its set)."""
     PARTIAL.parent.mkdir(parents=True, exist_ok=True)
     done = _read_partial()
-    listing = list_replays()
-    todo = [r["id"] for r in listing if r["id"] not in done]
+    listing = ids if ids is not None else [r["id"] for r in list_replays()]
+    todo = [i for i in listing if i not in done]
     print(f"{len(listing)} replays listed, {len(done)} already fetched, {len(todo)} to go")
     with PARTIAL.open("a") as f, ThreadPoolExecutor(workers) as pool:
         for i, rec in enumerate(pool.map(_fetch, todo), 1):
