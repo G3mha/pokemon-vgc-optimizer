@@ -262,4 +262,4 @@ The two notebooks in `legacy/` are the original 2023 coursework (Insper, Machine
 
 ## License
 
-The code and docs are under the [MIT License](./LICENSE). The replay data in `data/raw/` comes from public Pokémon Showdown replays.
+The code, the docs and the 2023 notebooks in `legacy/` are under the [MIT License](./LICENSE). All three authors agreed to it. The replay data in `data/raw/` comes from public Pokémon Showdown replays.
