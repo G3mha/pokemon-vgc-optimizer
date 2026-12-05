@@ -123,6 +123,11 @@ def build_matches(records, min_elo=None):
     before = len(df)
     df = df.drop_duplicates(["played_at", *P1, *P2])
     dropped["identical start time and teams"] += before - len(df)
+    custom = (df.custom_rules != "").to_numpy()
+    preview = ~custom & (df.turns == 0).to_numpy()
+    dropped["played with custom rules (Protean Palace, Scalemons and others)"] += int(custom.sum())
+    dropped["forfeited at team preview, before any Pokémon was sent out"] += int(preview.sum())
+    df = df[~custom & ~preview]
     df[["p1_elo", "p2_elo", "turns"]] = df[["p1_elo", "p2_elo", "turns"]].astype("Int64")
     df["ended_by"] = df["ended_by"].fillna("")
     if min_elo is not None:
@@ -131,13 +136,13 @@ def build_matches(records, min_elo=None):
         dropped["unrated, so no rating to check"] += int(unrated.sum())
         dropped[f"a player rated below {min_elo}"] += int(low.sum())
         df = df[~unrated & ~low]
-    return df.drop(columns="battle").reset_index(drop=True), dropped
+    return df.drop(columns=["battle", "custom_rules"]).reset_index(drop=True), dropped
 
 
 def load_matches(path=MATCHES):
     df = pd.read_csv(path, parse_dates=["played_at"])
     df[["p1_elo", "p2_elo", "turns"]] = df[["p1_elo", "p2_elo", "turns"]].astype("Int64")
-    df[["ended_by", "custom_rules"]] = df[["ended_by", "custom_rules"]].fillna("")
+    df["ended_by"] = df["ended_by"].fillna("")
     return df
 
 
@@ -299,8 +304,7 @@ def build_sets(records, matches):
     """
     known, keep, rows = load_species_list(), matches.set_index("match_id"), []
     for r in records:
-        # custom rules (one tournament gave every Pokémon Protean) don't produce Regulation E sets
-        if r["id"] not in keep.index or keep.loc[r["id"], "custom_rules"]:
+        if r["id"] not in keep.index:
             continue
         match, merged = keep.loc[r["id"]], {}
         for (side, revealed), found in reveals(r.get("battle", [])).items():

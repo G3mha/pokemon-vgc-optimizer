@@ -34,9 +34,7 @@ def cmd_prepare(args):
         print(f"  dropped {n}: {reason}")
     if off_list:
         print(f"  allowed by Showdown but missing from {data.SPECIES_LIST.name}: {', '.join(off_list)}")
-    print(f"  kept but flagged: {(df.custom_rules != '').sum()} played with custom rules, "
-          f"{(df.turns == 0).sum()} ended at team preview, {(df.ended_by == 'forfeit').sum()} forfeits, "
-          f"{(df.ended_by == 'timer').sum()} timer losses")
+    print(f"  kept: {(df.ended_by == 'forfeit').sum()} later forfeits, {(df.ended_by == 'timer').sum()} timer losses")
     sent = sets.groupby(["match_id", "side"]).size()
     print(f"wrote {data.SETS}: {len(sets)} Pokémon sent out; all four seen for {(sent == 4).mean():.0%} of sides")
     for col in ("item", "ability", "tera"):

@@ -64,16 +64,19 @@ def test_player_split_never_shares_a_player(synthetic):
     assert not seen & set(np.concatenate(data.players(test)))
 
 
-def test_build_matches_keeps_players_and_flags_unusual_games():
-    rec = _record("gen9vgc2023regulatione-7", 1, 2, list("ABCDEF"), list("GHIJKL"))
-    rec.update(players=["aaa", "bbb"], turns=0, lost_by=["forfeit", None],
-               rules=[*data.STANDARD_RULES, "Protean Palace Mod: Every Pokémon innately has Protean."])
-    df, _ = data.build_matches([rec])
+def test_build_matches_keeps_players_and_drops_unusual_games():
+    a, b = list("ABCDEF"), list("GHIJKL")
+    kept, custom, preview = (_record(f"gen9vgc2023regulatione-{i}", i, 2, a, b) for i in range(3))
+    for r in (kept, custom, preview):
+        r.update(players=["aaa", "bbb"], turns=5, lost_by=["forfeit", None], rules=sorted(data.STANDARD_RULES))
+    custom["rules"].append("Protean Palace Mod: Every Pokémon innately has Protean.")
+    preview["turns"] = 0
+    df, dropped = data.build_matches([kept, custom, preview])
+    assert list(df.match_id) == ["gen9vgc2023regulatione-0"] and "custom_rules" not in df
     assert (df.p1_player[0], df.p2_player[0], df.winner[0]) == ("aaa", "bbb", 2)
-    assert (df.turns[0], df.ended_by[0]) == (0, "forfeit")
-    assert df.custom_rules[0] == "Protean Palace Mod: Every Pokémon innately has Protean."
-    rec["battle"] = ["switch|p1a: A"]
-    assert data.build_sets([rec], df).empty  # custom-rule games give no sets
+    assert (df.turns[0], df.ended_by[0]) == (5, "forfeit")
+    assert dropped["played with custom rules (Protean Palace, Scalemons and others)"] == 1
+    assert dropped["forfeited at team preview, before any Pokémon was sent out"] == 1
 
 
 def test_min_elo_keeps_only_games_where_both_players_qualify():
@@ -107,6 +110,7 @@ BATTLE_LOG = """|player|p1|Alice|1|
 |switch|p2a: Grim|Grimmsnarl, L50, M|100/100
 |switch|p2b: Gardy|Gardevoir, L50, F|100/100
 |-ability|p2b: Gardy|Intimidate|[from] ability: Trace|[of] p1a: Fishy
+|turn|1
 |c|☆Alice|my item: secret
 |move|p2a: Grim|Fake Out|p1b: Shroomy
 |-damage|p2a: Grim|84/100|[from] item: Rocky Helmet|[of] p1b: Shroomy
