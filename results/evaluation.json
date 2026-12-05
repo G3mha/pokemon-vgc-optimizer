@@ -12,119 +12,119 @@
         {
           "model": "coin flip",
           "accuracy": 0.5,
-          "accuracy_95ci": 0.021886125599694113,
+          "accuracy_95ci": 0.021886,
           "auc": 0.5,
-          "log_loss": 0.6931471805599453,
-          "log_loss_gain_vs_winrate": -0.007978402609759846,
-          "gain_95ci_low": -0.013174573897472062,
-          "gain_95ci_high": -0.002494983391395684
+          "log_loss": 0.693147,
+          "log_loss_gain_vs_winrate": -0.007978,
+          "gain_95ci_low": -0.013175,
+          "gain_95ci_high": -0.002495
         },
         {
           "model": "popularity",
-          "accuracy": 0.5102244389027432,
-          "accuracy_95ci": 0.0218815492072596,
-          "auc": 0.5168501481583194,
-          "log_loss": 0.6930699289954664,
-          "log_loss_gain_vs_winrate": -0.007901151045281034,
-          "gain_95ci_low": -0.013053307442257606,
-          "gain_95ci_high": -0.002684169735595619
+          "accuracy": 0.510224,
+          "accuracy_95ci": 0.021882,
+          "auc": 0.51685,
+          "log_loss": 0.69307,
+          "log_loss_gain_vs_winrate": -0.007901,
+          "gain_95ci_low": -0.013053,
+          "gain_95ci_high": -0.002684
         },
         {
           "model": "winrate",
-          "accuracy": 0.5456359102244389,
-          "accuracy_95ci": 0.02179477326875648,
-          "auc": 0.5716229554848429,
-          "log_loss": 0.6851687779501855,
+          "accuracy": 0.545636,
+          "accuracy_95ci": 0.021795,
+          "auc": 0.571623,
+          "log_loss": 0.685169,
           "log_loss_gain_vs_winrate": 0.0,
           "gain_95ci_low": 0.0,
           "gain_95ci_high": 0.0
         },
         {
           "model": "bradley_terry",
-          "accuracy": 0.5576059850374064,
-          "accuracy_95ci": 0.021740384343396608,
-          "auc": 0.5779045100228257,
-          "log_loss": 0.683826383680263,
-          "log_loss_gain_vs_winrate": 0.0013423942699223742,
-          "gain_95ci_low": -0.0017365815147080748,
-          "gain_95ci_high": 0.004581744651071852
+          "accuracy": 0.557606,
+          "accuracy_95ci": 0.02174,
+          "auc": 0.577905,
+          "log_loss": 0.683826,
+          "log_loss_gain_vs_winrate": 0.001342,
+          "gain_95ci_low": -0.001737,
+          "gain_95ci_high": 0.004582
         },
         {
           "model": "synergy",
-          "accuracy": 0.5815461346633416,
-          "accuracy_95ci": 0.021593088341671462,
-          "auc": 0.6233599600400396,
-          "log_loss": 0.6646903077066144,
-          "log_loss_gain_vs_winrate": 0.02047847024357106,
-          "gain_95ci_low": 0.011845662135397074,
-          "gain_95ci_high": 0.02890715039909503
+          "accuracy": 0.581546,
+          "accuracy_95ci": 0.021593,
+          "auc": 0.62336,
+          "log_loss": 0.66469,
+          "log_loss_gain_vs_winrate": 0.020478,
+          "gain_95ci_low": 0.011846,
+          "gain_95ci_high": 0.028907
         },
         {
           "model": "siamese",
-          "accuracy": 0.5471321695760598,
-          "accuracy_95ci": 0.021788671135868475,
-          "auc": 0.5671722357876471,
-          "log_loss": 0.6901785855434829,
-          "log_loss_gain_vs_winrate": -0.005009807593297482,
-          "gain_95ci_low": -0.00952843692590156,
-          "gain_95ci_high": -0.00036497197675101927
+          "accuracy": 0.547132,
+          "accuracy_95ci": 0.021789,
+          "auc": 0.567172,
+          "log_loss": 0.690179,
+          "log_loss_gain_vs_winrate": -0.00501,
+          "gain_95ci_low": -0.009528,
+          "gain_95ci_high": -0.000365
         }
       ],
       "top_teams": [
         {
           "model": "popularity",
           "team": "Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu",
-          "predicted_win_rate": 0.5413379212194213,
+          "predicted_win_rate": 0.541338,
           "similar_in_training": 1863,
           "training_players": 820,
           "held_out_similar_teams": 431,
           "held_out_players": 273,
-          "held_out_win_rate": 0.5568445475638051,
-          "held_out_95ci": 0.04689887991526212
+          "held_out_win_rate": 0.556845,
+          "held_out_95ci": 0.046899
         },
         {
           "model": "winrate",
           "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Tornadus, Torterra, Urshifu",
-          "predicted_win_rate": 0.6668930666532115,
+          "predicted_win_rate": 0.666893,
           "similar_in_training": 59,
           "training_players": 23,
           "held_out_similar_teams": 16,
           "held_out_players": 8,
           "held_out_win_rate": 0.5625,
-          "held_out_95ci": 0.24307840170405925
+          "held_out_95ci": 0.243078
         },
         {
           "model": "bradley_terry",
           "team": "Farigiraf, Heatran, Landorus, Ogerpon-Cornerstone, Torterra, Urshifu",
-          "predicted_win_rate": 0.7201972403859784,
+          "predicted_win_rate": 0.720197,
           "similar_in_training": 16,
           "training_players": 12,
           "held_out_similar_teams": 5,
           "held_out_players": 5,
           "held_out_win_rate": 0.6,
-          "held_out_95ci": 0.4294144850840502
+          "held_out_95ci": 0.429414
         },
         {
           "model": "synergy",
           "team": "Clefairy, Maushold, Ogerpon-Cornerstone, Rillaboom, Tornadus, Urshifu",
-          "predicted_win_rate": 0.8651977254370694,
+          "predicted_win_rate": 0.865198,
           "similar_in_training": 57,
           "training_players": 12,
           "held_out_similar_teams": 15,
           "held_out_players": 7,
-          "held_out_win_rate": 0.8666666666666667,
-          "held_out_95ci": 0.17203066048861215
+          "held_out_win_rate": 0.866667,
+          "held_out_95ci": 0.172031
         },
         {
           "model": "siamese",
           "team": "Farigiraf, Heatran, Infernape, Landorus, Ogerpon-Cornerstone, Rillaboom",
-          "predicted_win_rate": 0.5450292230771209,
+          "predicted_win_rate": 0.545029,
           "similar_in_training": 16,
           "training_players": 12,
           "held_out_similar_teams": 5,
           "held_out_players": 5,
           "held_out_win_rate": 0.6,
-          "held_out_95ci": 0.4294144850840502
+          "held_out_95ci": 0.429414
         }
       ]
     },
@@ -140,119 +140,119 @@
         {
           "model": "coin flip",
           "accuracy": 0.5,
-          "accuracy_95ci": 0.021886125599694113,
+          "accuracy_95ci": 0.021886,
           "auc": 0.5,
-          "log_loss": 0.6931471805599453,
-          "log_loss_gain_vs_popularity": -0.0027051628719291167,
-          "gain_95ci_low": -0.004581425629270939,
-          "gain_95ci_high": -0.0007752930024867561
+          "log_loss": 0.693147,
+          "log_loss_gain_vs_popularity": -0.002705,
+          "gain_95ci_low": -0.004581,
+          "gain_95ci_high": -0.000775
         },
         {
           "model": "popularity",
-          "accuracy": 0.5276807980049876,
-          "accuracy_95ci": 0.021852560399152555,
-          "auc": 0.5465645691240613,
-          "log_loss": 0.6904420176880162,
+          "accuracy": 0.527681,
+          "accuracy_95ci": 0.021853,
+          "auc": 0.546565,
+          "log_loss": 0.690442,
           "log_loss_gain_vs_popularity": 0.0,
           "gain_95ci_low": 0.0,
           "gain_95ci_high": 0.0
         },
         {
           "model": "winrate",
-          "accuracy": 0.5236907730673317,
-          "accuracy_95ci": 0.021861544500313693,
-          "auc": 0.541988710291249,
-          "log_loss": 0.6934607697364034,
-          "log_loss_gain_vs_popularity": -0.0030187520483872772,
-          "gain_95ci_low": -0.010074768039847007,
-          "gain_95ci_high": 0.004216252581459696
+          "accuracy": 0.523691,
+          "accuracy_95ci": 0.021862,
+          "auc": 0.541989,
+          "log_loss": 0.693461,
+          "log_loss_gain_vs_popularity": -0.003019,
+          "gain_95ci_low": -0.010075,
+          "gain_95ci_high": 0.004216
         },
         {
           "model": "bradley_terry",
-          "accuracy": 0.5341645885286783,
-          "accuracy_95ci": 0.021834974016678353,
-          "auc": 0.5505775365480908,
-          "log_loss": 0.6932699354337002,
-          "log_loss_gain_vs_popularity": -0.0028279177456840654,
-          "gain_95ci_low": -0.010965236095496676,
-          "gain_95ci_high": 0.005088157430736209
+          "accuracy": 0.534165,
+          "accuracy_95ci": 0.021835,
+          "auc": 0.550578,
+          "log_loss": 0.69327,
+          "log_loss_gain_vs_popularity": -0.002828,
+          "gain_95ci_low": -0.010965,
+          "gain_95ci_high": 0.005088
         },
         {
           "model": "synergy",
-          "accuracy": 0.5660847880299252,
-          "accuracy_95ci": 0.021694121243280032,
-          "auc": 0.58684966116926,
-          "log_loss": 0.6825475067743549,
-          "log_loss_gain_vs_popularity": 0.007894510913661178,
-          "gain_95ci_low": -0.003198526060020248,
-          "gain_95ci_high": 0.01917795171934631
+          "accuracy": 0.566085,
+          "accuracy_95ci": 0.021694,
+          "auc": 0.58685,
+          "log_loss": 0.682548,
+          "log_loss_gain_vs_popularity": 0.007895,
+          "gain_95ci_low": -0.003199,
+          "gain_95ci_high": 0.019178
         },
         {
           "model": "siamese",
-          "accuracy": 0.5316708229426433,
-          "accuracy_95ci": 0.021842176108497827,
-          "auc": 0.5414158562026647,
-          "log_loss": 0.6929300833047582,
-          "log_loss_gain_vs_popularity": -0.0024880656167420826,
-          "gain_95ci_low": -0.009202826939374683,
-          "gain_95ci_high": 0.004388388843056111
+          "accuracy": 0.531671,
+          "accuracy_95ci": 0.021842,
+          "auc": 0.541416,
+          "log_loss": 0.69293,
+          "log_loss_gain_vs_popularity": -0.002488,
+          "gain_95ci_low": -0.009203,
+          "gain_95ci_high": 0.004388
         }
       ],
       "top_teams": [
         {
           "model": "popularity",
           "team": "Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu",
-          "predicted_win_rate": 0.5301470959308283,
+          "predicted_win_rate": 0.530147,
           "similar_in_training": 1984,
           "training_players": 806,
           "held_out_similar_teams": 310,
           "held_out_players": 165,
-          "held_out_win_rate": 0.5548387096774193,
-          "held_out_95ci": 0.055324474473308
+          "held_out_win_rate": 0.554839,
+          "held_out_95ci": 0.055324
         },
         {
           "model": "winrate",
           "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Tornadus, Torterra, Urshifu",
-          "predicted_win_rate": 0.6977310846109034,
+          "predicted_win_rate": 0.697731,
           "similar_in_training": 66,
           "training_players": 22,
           "held_out_similar_teams": 9,
           "held_out_players": 7,
-          "held_out_win_rate": 0.4444444444444444,
-          "held_out_95ci": 0.32464394339996944
+          "held_out_win_rate": 0.444444,
+          "held_out_95ci": 0.324644
         },
         {
           "model": "bradley_terry",
           "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Skeledirge, Tornadus, Urshifu",
-          "predicted_win_rate": 0.7364959740597575,
+          "predicted_win_rate": 0.736496,
           "similar_in_training": 66,
           "training_players": 22,
           "held_out_similar_teams": 9,
           "held_out_players": 7,
-          "held_out_win_rate": 0.4444444444444444,
-          "held_out_95ci": 0.32464394339996944
+          "held_out_win_rate": 0.444444,
+          "held_out_95ci": 0.324644
         },
         {
           "model": "synergy",
           "team": "Chi-Yu, Flutter Mane, Iron Hands, Landorus, Ogerpon-Cornerstone, Urshifu",
-          "predicted_win_rate": 0.8746466581697202,
+          "predicted_win_rate": 0.874647,
           "similar_in_training": 103,
           "training_players": 38,
           "held_out_similar_teams": 48,
           "held_out_players": 18,
           "held_out_win_rate": 0.625,
-          "held_out_95ci": 0.1369591636218621
+          "held_out_95ci": 0.136959
         },
         {
           "model": "siamese",
           "team": "Farigiraf, Heatran, Landorus, Ogerpon-Cornerstone, Skeledirge, Urshifu",
-          "predicted_win_rate": 0.6492416822803024,
+          "predicted_win_rate": 0.649242,
           "similar_in_training": 19,
           "training_players": 12,
           "held_out_similar_teams": 2,
           "held_out_players": 1,
           "held_out_win_rate": 0.5,
-          "held_out_95ci": 0.6929646455628166
+          "held_out_95ci": 0.692965
         }
       ]
     },
@@ -268,102 +268,102 @@
         {
           "model": "coin flip",
           "accuracy": 0.5,
-          "accuracy_95ci": 0.02231888841503957,
+          "accuracy_95ci": 0.022319,
           "auc": 0.5,
-          "log_loss": 0.6931471805599453,
-          "log_loss_gain_vs_winrate": -0.0017872680880446944,
-          "gain_95ci_low": -0.006203440223129719,
-          "gain_95ci_high": 0.002542631482589896
+          "log_loss": 0.693147,
+          "log_loss_gain_vs_winrate": -0.001787,
+          "gain_95ci_low": -0.006203,
+          "gain_95ci_high": 0.002543
         },
         {
           "model": "popularity",
-          "accuracy": 0.5057053941908713,
-          "accuracy_95ci": 0.022317435340124734,
-          "auc": 0.5167208393644886,
-          "log_loss": 0.6923794436763954,
-          "log_loss_gain_vs_winrate": -0.0010195312044947236,
-          "gain_95ci_low": -0.0056286428452805345,
-          "gain_95ci_high": 0.003254544588912859
+          "accuracy": 0.505705,
+          "accuracy_95ci": 0.022317,
+          "auc": 0.516721,
+          "log_loss": 0.692379,
+          "log_loss_gain_vs_winrate": -0.00102,
+          "gain_95ci_low": -0.005629,
+          "gain_95ci_high": 0.003255
         },
         {
           "model": "winrate",
-          "accuracy": 0.5191908713692946,
-          "accuracy_95ci": 0.022302442729563242,
-          "auc": 0.5340690265715466,
-          "log_loss": 0.6913599124719007,
+          "accuracy": 0.519191,
+          "accuracy_95ci": 0.022302,
+          "auc": 0.534069,
+          "log_loss": 0.69136,
           "log_loss_gain_vs_winrate": 0.0,
           "gain_95ci_low": 0.0,
           "gain_95ci_high": 0.0
         },
         {
           "model": "bradley_terry",
-          "accuracy": 0.5269709543568465,
-          "accuracy_95ci": 0.022286393795992523,
-          "auc": 0.5387485568307141,
-          "log_loss": 0.6925900821297525,
-          "log_loss_gain_vs_winrate": -0.0012301696578520184,
-          "gain_95ci_low": -0.004386339031447584,
-          "gain_95ci_high": 0.0018368954434287374
+          "accuracy": 0.526971,
+          "accuracy_95ci": 0.022286,
+          "auc": 0.538749,
+          "log_loss": 0.69259,
+          "log_loss_gain_vs_winrate": -0.00123,
+          "gain_95ci_low": -0.004386,
+          "gain_95ci_high": 0.001837
         },
         {
           "model": "synergy",
-          "accuracy": 0.5264522821576764,
-          "accuracy_95ci": 0.022287632439738966,
-          "auc": 0.5437339528191343,
-          "log_loss": 0.6938358685566738,
-          "log_loss_gain_vs_winrate": -0.0024759560847731183,
-          "gain_95ci_low": -0.008918454237403504,
-          "gain_95ci_high": 0.003861975106661512
+          "accuracy": 0.526452,
+          "accuracy_95ci": 0.022288,
+          "auc": 0.543734,
+          "log_loss": 0.693836,
+          "log_loss_gain_vs_winrate": -0.002476,
+          "gain_95ci_low": -0.008918,
+          "gain_95ci_high": 0.003862
         },
         {
           "model": "siamese",
-          "accuracy": 0.5202282157676349,
-          "accuracy_95ci": 0.022300616017908843,
-          "auc": 0.5268531801419907,
-          "log_loss": 0.6918304212998048,
-          "log_loss_gain_vs_winrate": -0.0004705088279041221,
-          "gain_95ci_low": -0.0034816286772089704,
-          "gain_95ci_high": 0.002701833004255155
+          "accuracy": 0.520228,
+          "accuracy_95ci": 0.022301,
+          "auc": 0.526853,
+          "log_loss": 0.69183,
+          "log_loss_gain_vs_winrate": -0.000471,
+          "gain_95ci_low": -0.003482,
+          "gain_95ci_high": 0.002702
         }
       ],
       "top_teams": [
         {
           "model": "popularity",
           "team": "Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu",
-          "predicted_win_rate": 0.529692534408773,
+          "predicted_win_rate": 0.529693,
           "similar_in_training": 706,
           "training_players": 341,
           "held_out_similar_teams": 444,
           "held_out_players": 243,
-          "held_out_win_rate": 0.5405405405405406,
-          "held_out_95ci": 0.046355612173289054
+          "held_out_win_rate": 0.540541,
+          "held_out_95ci": 0.046356
         },
         {
           "model": "winrate",
           "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Scream Tail, Tornadus, Urshifu",
-          "predicted_win_rate": 0.6336259213890516,
+          "predicted_win_rate": 0.633626,
           "similar_in_training": 21,
           "training_players": 12,
           "held_out_similar_teams": 14,
           "held_out_players": 8,
-          "held_out_win_rate": 0.5714285714285714,
-          "held_out_95ci": 0.25922962793631443
+          "held_out_win_rate": 0.571429,
+          "held_out_95ci": 0.25923
         },
         {
           "model": "bradley_terry",
           "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Scream Tail, Tornadus, Urshifu",
-          "predicted_win_rate": 0.699772850909275,
+          "predicted_win_rate": 0.699773,
           "similar_in_training": 21,
           "training_players": 12,
           "held_out_similar_teams": 14,
           "held_out_players": 8,
-          "held_out_win_rate": 0.5714285714285714,
-          "held_out_95ci": 0.25922962793631443
+          "held_out_win_rate": 0.571429,
+          "held_out_95ci": 0.25923
         },
         {
           "model": "synergy",
           "team": "Chi-Yu, Gholdengo, Heatran, Iron Bundle, Landorus-Therian, Urshifu",
-          "predicted_win_rate": 0.836727721958796,
+          "predicted_win_rate": 0.836728,
           "similar_in_training": 28,
           "training_players": 15,
           "held_out_similar_teams": 2,
@@ -374,7 +374,7 @@
         {
           "model": "siamese",
           "team": "Chi-Yu, Dusclops, Farigiraf, Iron Hands, Ogerpon, Ursaluna-Bloodmoon",
-          "predicted_win_rate": 0.5627606210231787,
+          "predicted_win_rate": 0.562761,
           "similar_in_training": 28,
           "training_players": 16,
           "held_out_similar_teams": 4,
@@ -396,119 +396,119 @@
         {
           "model": "coin flip",
           "accuracy": 0.5,
-          "accuracy_95ci": 0.021886125599694113,
+          "accuracy_95ci": 0.021886,
           "auc": 0.5,
-          "log_loss": 0.6931471805599453,
-          "log_loss_gain_vs_winrate": -0.0036859457581182374,
-          "gain_95ci_low": -0.00560088339714375,
-          "gain_95ci_high": -0.0016929945251332294
+          "log_loss": 0.693147,
+          "log_loss_gain_vs_winrate": -0.003686,
+          "gain_95ci_low": -0.005601,
+          "gain_95ci_high": -0.001693
         },
         {
           "model": "popularity",
-          "accuracy": 0.5117206982543641,
-          "accuracy_95ci": 0.021880111570570206,
-          "auc": 0.5158740345828781,
-          "log_loss": 0.692848035615545,
-          "log_loss_gain_vs_winrate": -0.0033868008137178597,
-          "gain_95ci_low": -0.005853289912861555,
-          "gain_95ci_high": -0.0009410511478541647
+          "accuracy": 0.511721,
+          "accuracy_95ci": 0.02188,
+          "auc": 0.515874,
+          "log_loss": 0.692848,
+          "log_loss_gain_vs_winrate": -0.003387,
+          "gain_95ci_low": -0.005853,
+          "gain_95ci_high": -0.000941
         },
         {
           "model": "winrate",
-          "accuracy": 0.5386533665835411,
-          "accuracy_95ci": 0.02182062822918686,
-          "auc": 0.5589374590798463,
-          "log_loss": 0.6894612348018271,
+          "accuracy": 0.538653,
+          "accuracy_95ci": 0.021821,
+          "auc": 0.558937,
+          "log_loss": 0.689461,
           "log_loss_gain_vs_winrate": 0.0,
           "gain_95ci_low": 0.0,
           "gain_95ci_high": 0.0
         },
         {
           "model": "bradley_terry",
-          "accuracy": 0.5381546134663342,
-          "accuracy_95ci": 0.021822310034618927,
-          "auc": 0.5542200743080141,
-          "log_loss": 0.6887048304068816,
-          "log_loss_gain_vs_winrate": 0.0007564043949454632,
-          "gain_95ci_low": -0.0015349800979893957,
-          "gain_95ci_high": 0.003128844627327932
+          "accuracy": 0.538155,
+          "accuracy_95ci": 0.021822,
+          "auc": 0.55422,
+          "log_loss": 0.688705,
+          "log_loss_gain_vs_winrate": 0.000756,
+          "gain_95ci_low": -0.001535,
+          "gain_95ci_high": 0.003129
         },
         {
           "model": "synergy",
-          "accuracy": 0.5381546134663342,
-          "accuracy_95ci": 0.021822310034618927,
-          "auc": 0.573071703054509,
-          "log_loss": 0.6832131220097427,
-          "log_loss_gain_vs_winrate": 0.006248112792084402,
-          "gain_95ci_low": 0.0022008788327140837,
-          "gain_95ci_high": 0.010354673359503564
+          "accuracy": 0.538155,
+          "accuracy_95ci": 0.021822,
+          "auc": 0.573072,
+          "log_loss": 0.683213,
+          "log_loss_gain_vs_winrate": 0.006248,
+          "gain_95ci_low": 0.002201,
+          "gain_95ci_high": 0.010355
         },
         {
           "model": "siamese",
-          "accuracy": 0.5351620947630923,
-          "accuracy_95ci": 0.021831939697166507,
-          "auc": 0.5468629043010689,
-          "log_loss": 0.6894761122267415,
-          "log_loss_gain_vs_winrate": -1.4877424914471833e-05,
-          "gain_95ci_low": -0.0027206597624129273,
-          "gain_95ci_high": 0.0025700324660757282
+          "accuracy": 0.535162,
+          "accuracy_95ci": 0.021832,
+          "auc": 0.546863,
+          "log_loss": 0.689476,
+          "log_loss_gain_vs_winrate": -1.5e-05,
+          "gain_95ci_low": -0.002721,
+          "gain_95ci_high": 0.00257
         }
       ],
       "top_teams": [
         {
           "model": "popularity",
           "team": "Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu",
-          "predicted_win_rate": 0.5314623061256663,
+          "predicted_win_rate": 0.531462,
           "similar_in_training": 733,
           "training_players": 444,
           "held_out_similar_teams": 431,
           "held_out_players": 273,
-          "held_out_win_rate": 0.5568445475638051,
-          "held_out_95ci": 0.04689887991526212
+          "held_out_win_rate": 0.556845,
+          "held_out_95ci": 0.046899
         },
         {
           "model": "winrate",
           "team": "Farigiraf, Ogerpon-Cornerstone, Regidrago, Ting-Lu, Tornadus, Urshifu",
-          "predicted_win_rate": 0.5513183144462707,
+          "predicted_win_rate": 0.551318,
           "similar_in_training": 14,
           "training_players": 11,
           "held_out_similar_teams": 9,
           "held_out_players": 7,
-          "held_out_win_rate": 0.4444444444444444,
-          "held_out_95ci": 0.32464394339996944
+          "held_out_win_rate": 0.444444,
+          "held_out_95ci": 0.324644
         },
         {
           "model": "bradley_terry",
           "team": "Chi-Yu, Farigiraf, Heatran, Ogerpon-Wellspring, Regidrago, Tornadus",
-          "predicted_win_rate": 0.6222942646673246,
+          "predicted_win_rate": 0.622294,
           "similar_in_training": 16,
           "training_players": 12,
           "held_out_similar_teams": 22,
           "held_out_players": 12,
-          "held_out_win_rate": 0.5454545454545454,
-          "held_out_95ci": 0.20807153598498887
+          "held_out_win_rate": 0.545455,
+          "held_out_95ci": 0.208072
         },
         {
           "model": "synergy",
           "team": "Farigiraf, Iron Hands, Ogerpon-Cornerstone, Tornadus, Ursaluna-Bloodmoon, Urshifu",
-          "predicted_win_rate": 0.683936278205911,
+          "predicted_win_rate": 0.683936,
           "similar_in_training": 24,
           "training_players": 16,
           "held_out_similar_teams": 20,
           "held_out_players": 14,
           "held_out_win_rate": 0.45,
-          "held_out_95ci": 0.2180362355206125
+          "held_out_95ci": 0.218036
         },
         {
           "model": "siamese",
           "team": "Chi-Yu, Chien-Pao, Farigiraf, Heatran, Rillaboom, Tyranitar",
-          "predicted_win_rate": 0.5802469914839976,
+          "predicted_win_rate": 0.580247,
           "similar_in_training": 38,
           "training_players": 18,
           "held_out_similar_teams": 23,
           "held_out_players": 11,
-          "held_out_win_rate": 0.5652173913043478,
-          "held_out_95ci": 0.20259839171572733
+          "held_out_win_rate": 0.565217,
+          "held_out_95ci": 0.202598
         }
       ]
     }
@@ -521,10 +521,10 @@
       "test_matches": 2005,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": 0.0013423942699223742,
-      "gain_95ci_low": -0.0017365815147080748,
-      "gain_95ci_high": 0.004581744651071852,
-      "accuracy": 0.5576059850374064
+      "gain": 0.001342,
+      "gain_95ci_low": -0.001737,
+      "gain_95ci_high": 0.004582,
+      "accuracy": 0.557606
     },
     {
       "seed": 0,
@@ -533,10 +533,10 @@
       "test_matches": 2005,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.02047847024357106,
-      "gain_95ci_low": 0.011845662135397074,
-      "gain_95ci_high": 0.02890715039909503,
-      "accuracy": 0.5815461346633416
+      "gain": 0.020478,
+      "gain_95ci_low": 0.011846,
+      "gain_95ci_high": 0.028907,
+      "accuracy": 0.581546
     },
     {
       "seed": 0,
@@ -545,10 +545,10 @@
       "test_matches": 2005,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": -0.005009807593297482,
-      "gain_95ci_low": -0.00952843692590156,
-      "gain_95ci_high": -0.00036497197675101927,
-      "accuracy": 0.5471321695760598
+      "gain": -0.00501,
+      "gain_95ci_low": -0.009528,
+      "gain_95ci_high": -0.000365,
+      "accuracy": 0.547132
     },
     {
       "seed": 0,
@@ -557,10 +557,10 @@
       "test_matches": 1928,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": -0.0012301696578520184,
-      "gain_95ci_low": -0.004386339031447584,
-      "gain_95ci_high": 0.0018368954434287374,
-      "accuracy": 0.5269709543568465
+      "gain": -0.00123,
+      "gain_95ci_low": -0.004386,
+      "gain_95ci_high": 0.001837,
+      "accuracy": 0.526971
     },
     {
       "seed": 0,
@@ -569,10 +569,10 @@
       "test_matches": 1928,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": -0.0024759560847731183,
-      "gain_95ci_low": -0.008918454237403504,
-      "gain_95ci_high": 0.003861975106661512,
-      "accuracy": 0.5264522821576764
+      "gain": -0.002476,
+      "gain_95ci_low": -0.008918,
+      "gain_95ci_high": 0.003862,
+      "accuracy": 0.526452
     },
     {
       "seed": 0,
@@ -581,10 +581,10 @@
       "test_matches": 1928,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": -0.0004705088279041221,
-      "gain_95ci_low": -0.0034816286772089704,
-      "gain_95ci_high": 0.002701833004255155,
-      "accuracy": 0.5202282157676349
+      "gain": -0.000471,
+      "gain_95ci_low": -0.003482,
+      "gain_95ci_high": 0.002702,
+      "accuracy": 0.520228
     },
     {
       "seed": 0,
@@ -593,10 +593,10 @@
       "test_matches": 2005,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": 0.0007564043949454632,
-      "gain_95ci_low": -0.0015349800979893957,
-      "gain_95ci_high": 0.003128844627327932,
-      "accuracy": 0.5381546134663342
+      "gain": 0.000756,
+      "gain_95ci_low": -0.001535,
+      "gain_95ci_high": 0.003129,
+      "accuracy": 0.538155
     },
     {
       "seed": 0,
@@ -605,10 +605,10 @@
       "test_matches": 2005,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.006248112792084402,
-      "gain_95ci_low": 0.0022008788327140837,
-      "gain_95ci_high": 0.010354673359503564,
-      "accuracy": 0.5381546134663342
+      "gain": 0.006248,
+      "gain_95ci_low": 0.002201,
+      "gain_95ci_high": 0.010355,
+      "accuracy": 0.538155
     },
     {
       "seed": 0,
@@ -617,10 +617,10 @@
       "test_matches": 2005,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": -1.4877424914471833e-05,
-      "gain_95ci_low": -0.0027206597624129273,
-      "gain_95ci_high": 0.0025700324660757282,
-      "accuracy": 0.5351620947630923
+      "gain": -1.5e-05,
+      "gain_95ci_low": -0.002721,
+      "gain_95ci_high": 0.00257,
+      "accuracy": 0.535162
     },
     {
       "seed": 1,
@@ -629,10 +629,10 @@
       "test_matches": 2038,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": 0.00028287356788512207,
-      "gain_95ci_low": -0.0025796608401187446,
-      "gain_95ci_high": 0.003188660115556119,
-      "accuracy": 0.5515210991167812
+      "gain": 0.000283,
+      "gain_95ci_low": -0.00258,
+      "gain_95ci_high": 0.003189,
+      "accuracy": 0.551521
     },
     {
       "seed": 1,
@@ -641,10 +641,10 @@
       "test_matches": 2038,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.011585871369930962,
-      "gain_95ci_low": 0.003053700945327573,
-      "gain_95ci_high": 0.020173853862550287,
-      "accuracy": 0.5613346418056918
+      "gain": 0.011586,
+      "gain_95ci_low": 0.003054,
+      "gain_95ci_high": 0.020174,
+      "accuracy": 0.561335
     },
     {
       "seed": 1,
@@ -653,10 +653,10 @@
       "test_matches": 2038,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": -0.002554013628881785,
-      "gain_95ci_low": -0.005762100676084927,
-      "gain_95ci_high": 0.0006495311750013746,
-      "accuracy": 0.5436702649656526
+      "gain": -0.002554,
+      "gain_95ci_low": -0.005762,
+      "gain_95ci_high": 0.00065,
+      "accuracy": 0.54367
     },
     {
       "seed": 1,
@@ -665,10 +665,10 @@
       "test_matches": 1946,
       "baseline": "popularity",
       "model": "bradley_terry",
-      "gain": -0.004264655471046416,
-      "gain_95ci_low": -0.011217952800620955,
-      "gain_95ci_high": 0.002981237678808032,
-      "accuracy": 0.5190133607399794
+      "gain": -0.004265,
+      "gain_95ci_low": -0.011218,
+      "gain_95ci_high": 0.002981,
+      "accuracy": 0.519013
     },
     {
       "seed": 1,
@@ -677,10 +677,10 @@
       "test_matches": 1946,
       "baseline": "popularity",
       "model": "synergy",
-      "gain": -0.008407134248027331,
-      "gain_95ci_low": -0.017591408211575017,
-      "gain_95ci_high": 0.0011580685893972978,
-      "accuracy": 0.5215827338129496
+      "gain": -0.008407,
+      "gain_95ci_low": -0.017591,
+      "gain_95ci_high": 0.001158,
+      "accuracy": 0.521583
     },
     {
       "seed": 1,
@@ -689,10 +689,10 @@
       "test_matches": 1946,
       "baseline": "popularity",
       "model": "siamese",
-      "gain": -0.008360961032308902,
-      "gain_95ci_low": -0.017813951013534553,
-      "gain_95ci_high": 0.0010082187325963254,
-      "accuracy": 0.5308324768756424
+      "gain": -0.008361,
+      "gain_95ci_low": -0.017814,
+      "gain_95ci_high": 0.001008,
+      "accuracy": 0.530832
     },
     {
       "seed": 1,
@@ -701,10 +701,10 @@
       "test_matches": 2038,
       "baseline": "popularity",
       "model": "bradley_terry",
-      "gain": -0.00047704803271878145,
-      "gain_95ci_low": -0.00540119827651647,
-      "gain_95ci_high": 0.004065229467853127,
-      "accuracy": 0.534838076545633
+      "gain": -0.000477,
+      "gain_95ci_low": -0.005401,
+      "gain_95ci_high": 0.004065,
+      "accuracy": 0.534838
     },
     {
       "seed": 1,
@@ -713,10 +713,10 @@
       "test_matches": 2038,
       "baseline": "popularity",
       "model": "synergy",
-      "gain": 0.0013526488459317879,
-      "gain_95ci_low": -0.008319436793356056,
-      "gain_95ci_high": 0.01051024264876189,
-      "accuracy": 0.5515210991167812
+      "gain": 0.001353,
+      "gain_95ci_low": -0.008319,
+      "gain_95ci_high": 0.01051,
+      "accuracy": 0.551521
     },
     {
       "seed": 1,
@@ -725,10 +725,10 @@
       "test_matches": 2038,
       "baseline": "popularity",
       "model": "siamese",
-      "gain": -0.0068016432665021975,
-      "gain_95ci_low": -0.016007029432886673,
-      "gain_95ci_high": 0.001952665777915574,
-      "accuracy": 0.5402355250245339
+      "gain": -0.006802,
+      "gain_95ci_low": -0.016007,
+      "gain_95ci_high": 0.001953,
+      "accuracy": 0.540236
     },
     {
       "seed": 2,
@@ -737,10 +737,10 @@
       "test_matches": 2036,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": 0.004218669127646626,
-      "gain_95ci_low": 0.0011256477320694624,
-      "gain_95ci_high": 0.00734177373005048,
-      "accuracy": 0.5613948919449901
+      "gain": 0.004219,
+      "gain_95ci_low": 0.001126,
+      "gain_95ci_high": 0.007342,
+      "accuracy": 0.561395
     },
     {
       "seed": 2,
@@ -749,10 +749,10 @@
       "test_matches": 2036,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.023567064466121446,
-      "gain_95ci_low": 0.015867911768476604,
-      "gain_95ci_high": 0.03158276459327748,
-      "accuracy": 0.5943025540275049
+      "gain": 0.023567,
+      "gain_95ci_low": 0.015868,
+      "gain_95ci_high": 0.031583,
+      "accuracy": 0.594303
     },
     {
       "seed": 2,
@@ -761,10 +761,10 @@
       "test_matches": 2036,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": 0.0011782252243951513,
-      "gain_95ci_low": -0.0027500987907261637,
-      "gain_95ci_high": 0.00547156399481425,
-      "accuracy": 0.5515717092337917
+      "gain": 0.001178,
+      "gain_95ci_low": -0.00275,
+      "gain_95ci_high": 0.005472,
+      "accuracy": 0.551572
     },
     {
       "seed": 2,
@@ -773,10 +773,10 @@
       "test_matches": 2029,
       "baseline": "popularity",
       "model": "bradley_terry",
-      "gain": -0.00046004593418442775,
-      "gain_95ci_low": -0.004234440393708385,
-      "gain_95ci_high": 0.003345682129217182,
-      "accuracy": 0.523410547067521
+      "gain": -0.00046,
+      "gain_95ci_low": -0.004234,
+      "gain_95ci_high": 0.003346,
+      "accuracy": 0.523411
     },
     {
       "seed": 2,
@@ -785,10 +785,10 @@
       "test_matches": 2029,
       "baseline": "popularity",
       "model": "synergy",
-      "gain": 2.2451149482591492e-05,
-      "gain_95ci_low": -0.008840831012683873,
-      "gain_95ci_high": 0.00826217643536881,
-      "accuracy": 0.54361754558896
+      "gain": 2.2e-05,
+      "gain_95ci_low": -0.008841,
+      "gain_95ci_high": 0.008262,
+      "accuracy": 0.543618
     },
     {
       "seed": 2,
@@ -797,10 +797,10 @@
       "test_matches": 2029,
       "baseline": "popularity",
       "model": "siamese",
-      "gain": -0.0004677842833032418,
-      "gain_95ci_low": -0.002976898680032373,
-      "gain_95ci_high": 0.0021325099842256423,
-      "accuracy": 0.5184820108427797
+      "gain": -0.000468,
+      "gain_95ci_low": -0.002977,
+      "gain_95ci_high": 0.002133,
+      "accuracy": 0.518482
     },
     {
       "seed": 2,
@@ -809,10 +809,10 @@
       "test_matches": 2036,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": 0.0028512232180019506,
-      "gain_95ci_low": -0.00024677449742026617,
-      "gain_95ci_high": 0.006079482932224096,
-      "accuracy": 0.5579567779960707
+      "gain": 0.002851,
+      "gain_95ci_low": -0.000247,
+      "gain_95ci_high": 0.006079,
+      "accuracy": 0.557957
     },
     {
       "seed": 2,
@@ -821,10 +821,10 @@
       "test_matches": 2036,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.0103465618377601,
-      "gain_95ci_low": 0.0036738701889688754,
-      "gain_95ci_high": 0.017058185142442943,
-      "accuracy": 0.5785854616895875
+      "gain": 0.010347,
+      "gain_95ci_low": 0.003674,
+      "gain_95ci_high": 0.017058,
+      "accuracy": 0.578585
     },
     {
       "seed": 2,
@@ -833,10 +833,10 @@
       "test_matches": 2036,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": 0.002136502487868671,
-      "gain_95ci_low": -0.0012087884074979773,
-      "gain_95ci_high": 0.005737506892752313,
-      "accuracy": 0.5648330058939096
+      "gain": 0.002137,
+      "gain_95ci_low": -0.001209,
+      "gain_95ci_high": 0.005738,
+      "accuracy": 0.564833
     },
     {
       "seed": 3,
@@ -845,10 +845,10 @@
       "test_matches": 2069,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": -6.465997628315763e-05,
-      "gain_95ci_low": -0.0024686639936040444,
-      "gain_95ci_high": 0.002441820550697151,
-      "accuracy": 0.5572740454325761
+      "gain": -6.5e-05,
+      "gain_95ci_low": -0.002469,
+      "gain_95ci_high": 0.002442,
+      "accuracy": 0.557274
     },
     {
       "seed": 3,
@@ -857,10 +857,10 @@
       "test_matches": 2069,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.018649836454293148,
-      "gain_95ci_low": 0.010694777693896066,
-      "gain_95ci_high": 0.026573603834547946,
-      "accuracy": 0.5814403093281779
+      "gain": 0.01865,
+      "gain_95ci_low": 0.010695,
+      "gain_95ci_high": 0.026574,
+      "accuracy": 0.58144
     },
     {
       "seed": 3,
@@ -869,10 +869,10 @@
       "test_matches": 2069,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": 0.00560443271480046,
-      "gain_95ci_low": -0.003763523210794393,
-      "gain_95ci_high": 0.01477418147164695,
-      "accuracy": 0.5737071048815853
+      "gain": 0.005604,
+      "gain_95ci_low": -0.003764,
+      "gain_95ci_high": 0.014774,
+      "accuracy": 0.573707
     },
     {
       "seed": 3,
@@ -881,10 +881,10 @@
       "test_matches": 2044,
       "baseline": "popularity",
       "model": "bradley_terry",
-      "gain": -0.0027737033837510984,
-      "gain_95ci_low": -0.010132239338440036,
-      "gain_95ci_high": 0.004530204504922176,
-      "accuracy": 0.5249510763209393
+      "gain": -0.002774,
+      "gain_95ci_low": -0.010132,
+      "gain_95ci_high": 0.00453,
+      "accuracy": 0.524951
     },
     {
       "seed": 3,
@@ -893,10 +893,10 @@
       "test_matches": 2044,
       "baseline": "popularity",
       "model": "synergy",
-      "gain": -0.01172624865220433,
-      "gain_95ci_low": -0.020891661438615074,
-      "gain_95ci_high": -0.001998495337248482,
-      "accuracy": 0.5215264187866928
+      "gain": -0.011726,
+      "gain_95ci_low": -0.020892,
+      "gain_95ci_high": -0.001998,
+      "accuracy": 0.521526
     },
     {
       "seed": 3,
@@ -905,10 +905,10 @@
       "test_matches": 2044,
       "baseline": "popularity",
       "model": "siamese",
-      "gain": -0.00869245678054474,
-      "gain_95ci_low": -0.017409702142209518,
-      "gain_95ci_high": 0.0007920771970367149,
-      "accuracy": 0.523972602739726
+      "gain": -0.008692,
+      "gain_95ci_low": -0.01741,
+      "gain_95ci_high": 0.000792,
+      "accuracy": 0.523973
     },
     {
       "seed": 3,
@@ -917,10 +917,10 @@
       "test_matches": 2069,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": -0.0009337291384227318,
-      "gain_95ci_low": -0.0028146478309169875,
-      "gain_95ci_high": 0.0010020610983048394,
-      "accuracy": 0.5393910101498308
+      "gain": -0.000934,
+      "gain_95ci_low": -0.002815,
+      "gain_95ci_high": 0.001002,
+      "accuracy": 0.539391
     },
     {
       "seed": 3,
@@ -929,10 +929,10 @@
       "test_matches": 2069,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.002980535069976789,
-      "gain_95ci_low": -0.0003040937362275584,
-      "gain_95ci_high": 0.006498088090092569,
-      "accuracy": 0.5505074915418077
+      "gain": 0.002981,
+      "gain_95ci_low": -0.000304,
+      "gain_95ci_high": 0.006498,
+      "accuracy": 0.550507
     },
     {
       "seed": 3,
@@ -941,10 +941,10 @@
       "test_matches": 2069,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": -0.0031580180380384156,
-      "gain_95ci_low": -0.007359097834696031,
-      "gain_95ci_high": 0.0009103080227049461,
-      "accuracy": 0.5350410826486225
+      "gain": -0.003158,
+      "gain_95ci_low": -0.007359,
+      "gain_95ci_high": 0.00091,
+      "accuracy": 0.535041
     },
     {
       "seed": 4,
@@ -953,10 +953,10 @@
       "test_matches": 2003,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": 0.0014402655638402267,
-      "gain_95ci_low": -0.0015631833500572422,
-      "gain_95ci_high": 0.0045575918090249015,
-      "accuracy": 0.5611582626060909
+      "gain": 0.00144,
+      "gain_95ci_low": -0.001563,
+      "gain_95ci_high": 0.004558,
+      "accuracy": 0.561158
     },
     {
       "seed": 4,
@@ -965,10 +965,10 @@
       "test_matches": 2003,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.014344493591010758,
-      "gain_95ci_low": 0.005582827075195077,
-      "gain_95ci_high": 0.023228411009022825,
-      "accuracy": 0.5866200698951572
+      "gain": 0.014344,
+      "gain_95ci_low": 0.005583,
+      "gain_95ci_high": 0.023228,
+      "accuracy": 0.58662
     },
     {
       "seed": 4,
@@ -977,10 +977,10 @@
       "test_matches": 2003,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": -0.005384374414795554,
-      "gain_95ci_low": -0.011153838002738191,
-      "gain_95ci_high": 0.00024029882506605547,
-      "accuracy": 0.5586620069895157
+      "gain": -0.005384,
+      "gain_95ci_low": -0.011154,
+      "gain_95ci_high": 0.00024,
+      "accuracy": 0.558662
     },
     {
       "seed": 4,
@@ -989,10 +989,10 @@
       "test_matches": 2011,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": 0.0017010773246656763,
-      "gain_95ci_low": -0.0008368198323231801,
-      "gain_95ci_high": 0.00419620468791436,
-      "accuracy": 0.5325708602685231
+      "gain": 0.001701,
+      "gain_95ci_low": -0.000837,
+      "gain_95ci_high": 0.004196,
+      "accuracy": 0.532571
     },
     {
       "seed": 4,
@@ -1001,10 +1001,10 @@
       "test_matches": 2011,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": -0.0014662885788275623,
-      "gain_95ci_low": -0.00816017609724299,
-      "gain_95ci_high": 0.005208642279453274,
-      "accuracy": 0.546494281452014
+      "gain": -0.001466,
+      "gain_95ci_low": -0.00816,
+      "gain_95ci_high": 0.005209,
+      "accuracy": 0.546494
     },
     {
       "seed": 4,
@@ -1013,10 +1013,10 @@
       "test_matches": 2011,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": -1.9439474224592946e-05,
-      "gain_95ci_low": -0.0032388387630679447,
-      "gain_95ci_high": 0.003028144224406177,
-      "accuracy": 0.5266036797613127
+      "gain": -1.9e-05,
+      "gain_95ci_low": -0.003239,
+      "gain_95ci_high": 0.003028,
+      "accuracy": 0.526604
     },
     {
       "seed": 4,
@@ -1025,10 +1025,10 @@
       "test_matches": 2003,
       "baseline": "winrate",
       "model": "bradley_terry",
-      "gain": -1.0318320361889435e-05,
-      "gain_95ci_low": -0.0021300070339175074,
-      "gain_95ci_high": 0.002222732349003014,
-      "accuracy": 0.5591612581128308
+      "gain": -1e-05,
+      "gain_95ci_low": -0.00213,
+      "gain_95ci_high": 0.002223,
+      "accuracy": 0.559161
     },
     {
       "seed": 4,
@@ -1037,10 +1037,10 @@
       "test_matches": 2003,
       "baseline": "winrate",
       "model": "synergy",
-      "gain": 0.0035874573122452497,
-      "gain_95ci_low": -0.0003073255683976755,
-      "gain_95ci_high": 0.007770468402106205,
-      "accuracy": 0.5591612581128308
+      "gain": 0.003587,
+      "gain_95ci_low": -0.000307,
+      "gain_95ci_high": 0.00777,
+      "accuracy": 0.559161
     },
     {
       "seed": 4,
@@ -1049,10 +1049,10 @@
       "test_matches": 2003,
       "baseline": "winrate",
       "model": "siamese",
-      "gain": 0.0007715703563809987,
-      "gain_95ci_low": -0.0017289996283038676,
-      "gain_95ci_high": 0.003174713778935887,
-      "accuracy": 0.5556665002496256
+      "gain": 0.000772,
+      "gain_95ci_low": -0.001729,
+      "gain_95ci_high": 0.003175,
+      "accuracy": 0.555667
     }
   ]
 }
