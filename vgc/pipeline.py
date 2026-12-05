@@ -203,16 +203,17 @@ def evaluate(df, how, seed=0, max_train=None, recommend=True):
 
 
 def seed_check(df, seeds):
-    """Each model's gain over the best baseline on the player split and its size-matched control, per seed.
+    """Each model's gain over the best baseline on fresh matchup and player splits, per seed.
 
-    One player split is one random draw of accounts, so a gap between it and its control can be luck.
-    Repeating both with fresh seeds shows whether the gap holds.
+    Each split is one random draw of matchups or accounts, so one result can be luck. "control" is the
+    matchup split with training cut to the player split's size, so the two compare at equal size.
     """
     rows = []
     for seed in seeds:
+        full = evaluate(df, "matchup", seed, recommend=False)
         held = evaluate(df, "player", seed, recommend=False)
         control = evaluate(df, "matchup", seed, max_train=held[0]["train_matches"], recommend=False)
-        for split, (info, scores, _) in (("player", held), ("control", control)):
+        for split, (info, scores, _) in (("matchup", full), ("player", held), ("control", control)):
             gain = scores[f"log_loss_gain_vs_{info['best_baseline']}"]
             rows += [
                 {"seed": seed, "split": split, "train_matches": info["train_matches"],

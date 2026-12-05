@@ -11,7 +11,7 @@ from .models import MODELS
 RESULTS = Path("results")
 MODEL_DIR = Path("models")
 DEFAULT_MODEL = "synergy"  # best held-out log loss on both splits (results/evaluation.md)
-SEEDS = 5  # fresh player splits (and controls) in the seed check
+SEEDS = 5  # fresh matchup and player splits in the seed check
 
 
 def markdown(df):
@@ -85,11 +85,13 @@ def cmd_evaluate(args):
     wide = check.pivot(index=["seed", "split", "train_matches", "test_matches", "baseline"], columns="model",
                        values="cell").reset_index()
     report += [
-        f"\n## Player split vs its control, over {SEEDS} seeds\n\n",
+        f"\n## Every random split again, over {SEEDS} seeds\n\n",
         (
-            "One player split is one random draw of accounts. Each row below is a fresh split: `player` holds out "
-            "accounts, and `control` is a matchup split with training cut to the same size. Each model column is "
-            "its log-loss gain over that split's better baseline, with the 95% bootstrap interval.\n\n"
+            "Each split above is one random draw of matchups or accounts. Each row below is a fresh split: "
+            "`matchup` is the full matchup split, `player` holds out accounts, and `control` is a matchup split "
+            "with training cut to the player split's size. Each model column is its log-loss gain over that "
+            "split's better baseline, with the 95% bootstrap interval. The time split has no random draw, so "
+            "it isn't repeated.\n\n"
         ),
         markdown(wide),
         "\n",
