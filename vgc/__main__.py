@@ -28,7 +28,7 @@ def cmd_collect(args):
 
 
 def cmd_prepare(args):
-    df, dropped, off_list = data.prepare(args.min_elo)
+    df, sets, dropped, off_list = data.prepare(args.min_elo)
     print(f"wrote {data.MATCHES}: {len(df)} matches played {df.played_at.min()[:10]} to {df.played_at.max()[:10]}")
     for reason, n in dropped.items():
         print(f"  dropped {n}: {reason}")
@@ -37,6 +37,11 @@ def cmd_prepare(args):
     print(f"  kept but flagged: {(df.custom_rules != '').sum()} played with custom rules, "
           f"{(df.turns == 0).sum()} ended at team preview, {(df.ended_by == 'forfeit').sum()} forfeits, "
           f"{(df.ended_by == 'timer').sum()} timer losses")
+    sent = sets.groupby(["match_id", "side"]).size()
+    print(f"wrote {data.SETS}: {len(sets)} Pokémon sent out; all four seen for {(sent == 4).mean():.0%} of sides")
+    for col in ("item", "ability", "tera"):
+        print(f"  {col} revealed for {sets[col].notna().mean():.0%}")
+    print(f"  at least one move for {(sets.moves != '').mean():.0%}")
 
 
 def cmd_evaluate(args):

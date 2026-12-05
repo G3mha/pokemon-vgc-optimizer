@@ -1,4 +1,4 @@
-"""Turn the replay snapshot into a clean match table, and split it without leakage."""
+"""Turn the replay snapshot into a clean match table and a table of revealed sets, and split without leakage."""
 import gzip
 import json
 import re
@@ -10,6 +10,7 @@ import pandas as pd
 
 SNAPSHOT = Path("data/raw/regE_replays.jsonl.gz")
 MATCHES = Path("data/processed/matches.csv")
+SETS = Path("data/processed/sets.csv.gz")
 # Serebii's Paldea + Kitakami + HOME-transfer lists, scraped by 01_web_scraper.ipynb in late 2023.
 # It predates Indigo Disk, so a few Pokémon Showdown allowed in December 2023 are missing from it.
 SPECIES_LIST = Path("data/output/pokemon_regE.txt")
@@ -187,8 +188,138 @@ def split(df, how="matchup", test_size=0.2, seed=0):
     return df[~test].reset_index(drop=True), df[test].reset_index(drop=True)
 
 
+WHO = re.compile(r"p([12])([a-d]?): ([^|]+)")
+OF = re.compile(r"\[of\] p([12])[a-d]?: ([^|]+)")
+FROM_ITEM = re.compile(r"\[from\] item: ([^|]+)")
+FROM_ABILITY = re.compile(r"\[from\] ability: ([^|]+)")
+NOT_CHOSEN = {"Struggle", "Recharge"}
+HEALS_FROM_OF = {"Hospitality"}  # on -heal lines [of] is usually the attacker (Water Absorb, Shell Bell)
+STEALS = {"Magician", "Pickpocket"}  # the -item Pokémon took the [of] Pokémon's item
+PASSES_ON = {"Mummy", "Lingering Aroma", "Wandering Spirit"}  # contact changes the [of] Pokémon's ability
+
+
+def _blank():
+    return {"moves": set(), "item": None, "ability": None, "tera": None}
+
+
+def _merge(into, other):
+    into["moves"] |= other["moves"]
+    for key in ("item", "ability", "tera"):
+        into[key] = into[key] or other[key]
+
+
+def reveals(lines):
+    """Battle lines -> {(side, species): set} for every Pokémon that was sent out.
+
+    A set holds the moves it used and the first item, ability and Tera type it showed. On most lines
+    the [of] Pokémon owns the effect: '-damage|p2a: Grimmsnarl|...|[from] item: Rocky Helmet|[of] p1b:
+    Amoonguss' is Amoonguss's helmet. The exceptions come from a survey of all 10,278 replays: heals
+    belong to the healed Pokémon (except Hospitality), item thieves own the ability and their victim
+    owns the item, a veil that blocks something (-block) belongs to the [of] ally, and after Skill Swap,
+    Mummy, Transform or a move like Worry Seed a Pokémon's abilities and moves are borrowed until it
+    switches out.
+    Zoroark's Illusion is undone when it's revealed: what its disguise did moves to Zoroark.
+    """
+    sets, slots, fresh, borrowed = {}, {}, {}, set()
+
+    def note(who, key, value):
+        if who is None or not value or (key in ("ability", "moves") and who in borrowed):
+            return
+        entry = sets.setdefault(who, _blank())
+        if key == "moves":
+            entry["moves"].add(value)
+        elif entry[key] is None:
+            entry[key] = value
+
+    for line in lines:
+        parts = line.split("|")
+        tag, m, o = parts[0], WHO.match(parts[1]) if len(parts) > 1 else None, OF.search(line)
+        subject, of = (m[1], m[3]) if m else None, (o[1], o[2]) if o else None
+        item, ability = FROM_ITEM.search(line), FROM_ABILITY.search(line)
+        item, ability = item and item[1], ability and ability[1]
+        if tag in ("switch", "drag", "replace"):
+            slot = (m[1], m[2])
+            if tag == "replace" and fresh.get(slot) and slots.get(slot) in sets:
+                _merge(sets.setdefault(subject, _blank()), sets.pop(slots[slot]))  # the disguise was Zoroark
+            fresh[slot] = subject not in sets
+            sets.setdefault(subject, _blank())
+            slots[slot] = subject
+            borrowed.discard(subject)
+        elif tag == "move":
+            # moves called by another move ([from] move: Copycat...) weren't chosen; locked-in repeats were
+            if parts[2] not in NOT_CHOSEN and not any(x.startswith("[from]") and x != "[from]lockedmove" for x in parts[3:]):
+                note(subject, "moves", parts[2])
+        elif tag == "-terastallize":
+            note(subject, "tera", parts[2])
+        elif tag == "-transform":  # a Ditto now uses its target's moves
+            note(subject, "ability", ability)
+            borrowed.add(subject)
+        elif tag == "-activate" and parts[2] == "move: Skill Swap":  # fields: target's then user's own ability
+            note(of, "ability", parts[3])
+            note(subject, "ability", parts[4] if len(parts) > 4 else None)
+            borrowed.update(k for k in (subject, of) if k)
+        elif tag == "-ability":
+            if "[from] move:" in line:  # Doodle, Worry Seed, Simple Beam: given by a move, not its own
+                borrowed.add(subject)
+            else:  # Trace, Power of Alchemy: the subject's own ability is the [from] one
+                note(subject, "ability", ability or parts[2])
+        elif ability in STEALS:
+            if tag == "-item":
+                note(subject, "ability", ability)
+                note(of, "item", parts[2])
+            elif tag == "-enditem":
+                note(subject, "item", parts[2])
+        elif tag in ("-item", "-enditem"):
+            if not (tag == "-item" and "[from] move:" in line):  # Trick and Thief hand over someone else's item
+                note(subject, "item", parts[2])
+            if ability:  # Frisk, Harvest
+                note(of or subject, "ability", ability)
+        else:
+            owner = of if of and not (tag == "-heal" and ability not in HEALS_FROM_OF) else subject
+            note(owner, "item", item)
+            note(owner, "ability", ability)
+            for k, field in enumerate(parts[2:], 2):
+                if subject and field.startswith("item: "):
+                    note(subject, "item", field[6:])
+                elif subject and field.startswith("ability: "):
+                    note(of if tag == "-block" and of else subject, "ability", field[9:])  # Flower Veil guards allies
+                    if field[9:] in PASSES_ON and of:  # the next field is the [of] Pokémon's own ability
+                        own = parts[k + 1] if k + 1 < len(parts) else ""
+                        note(of, "ability", None if own.startswith("[") else own)
+                        borrowed.add(of)
+    return sets
+
+
+def build_sets(records, matches):
+    """One row per Pokémon each side sent out in the matches kept, with what it revealed.
+
+    `pokemon` is the team-preview name (as in matches.csv); `revealed_as` is the form it first entered
+    battle as, which settles forms team preview hides (Urshifu-* -> Urshifu-Rapid-Strike). A Pokémon
+    that comes back in another form (Palafin-Hero, a Terastallized Ogerpon) stays one row.
+    """
+    known, keep, rows = load_species_list(), matches.set_index("match_id"), []
+    for r in records:
+        # custom rules (one tournament gave every Pokémon Protean) don't produce Regulation E sets
+        if r["id"] not in keep.index or keep.loc[r["id"], "custom_rules"]:
+            continue
+        match, merged = keep.loc[r["id"]], {}
+        for (side, revealed), found in reveals(r.get("battle", [])).items():
+            preview = match[[f"p{side}_{i}" for i in range(1, 7)]]
+            same = [n for n in preview if base_species(n, known) == base_species(species(revealed), known)]
+            row = merged.setdefault((int(side), same[0] if same else None), {"revealed_as": revealed, **_blank()})
+            _merge(row, found)
+        rows += [
+            {"match_id": r["id"], "side": side, "pokemon": name, "revealed_as": v["revealed_as"],
+             "item": v["item"], "ability": v["ability"], "tera": v["tera"], "moves": "/".join(sorted(v["moves"]))}
+            for (side, name), v in merged.items()
+        ]
+    columns = ["match_id", "side", "pokemon", "revealed_as", "item", "ability", "tera", "moves"]
+    return pd.DataFrame(rows, columns=columns)
+
+
 def prepare(min_elo=None):
-    df, dropped = build_matches(load_snapshot(), min_elo)
+    records = load_snapshot()
+    df, dropped = build_matches(records, min_elo)
     known = load_species_list()
     names = sorted(set(df[P1 + P2].to_numpy().ravel()))
     banned = [n for n in names if base_species(n, known) in BANNED]
@@ -196,5 +327,7 @@ def prepare(min_elo=None):
         raise SystemExit(f"banned Pokémon in Regulation E data, check the parser: {banned}")
     MATCHES.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(MATCHES, index=False)
+    sets = build_sets(records, df)
+    sets.to_csv(SETS, index=False, compression={"method": "gzip", "mtime": 0})  # mtime 0: same bytes every run
     off_list = sorted({base_species(n, known) for n in names} - known)
-    return df, dropped, off_list
+    return df, sets, dropped, off_list
