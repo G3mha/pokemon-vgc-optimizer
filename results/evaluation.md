@@ -19,15 +19,15 @@ The gain columns compare each model's per-match log loss with the better baselin
 
 ### Each model's top team, checked against held-out matches
 
-Each model, trained on the training matches only, recommends one team (at least 100 appearances per Pokémon, at least 30 similar training teams). `held_out_similar_teams` counts test-set teams sharing at least 4 of its six Pokémon, and `held_out_win_rate` is how often those teams won.
+Each model, trained on the training matches only, recommends one team (at least 100 appearances per Pokémon, similar training teams from at least 10 players). `held_out_similar_teams` counts test-set teams sharing at least 4 of its six Pokémon, `held_out_players` how many players brought them, and `held_out_win_rate` how often they won.
 
-| model | team | predicted_win_rate | similar_in_training | held_out_similar_teams | held_out_win_rate | held_out_95ci |
-|---|---|---|---|---|---|---|
-| popularity | Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 0.539 | 1828 | 485 | 0.571 | 0.044 |
-| winrate | Brambleghast, Infernape, Landorus, Tornadus, Torterra, Urshifu | 0.644 | 42 | 15 | 0.533 | 0.252 |
-| bradley_terry | Brambleghast, Farigiraf, Heatran, Landorus, Ogerpon-Cornerstone, Urshifu | 0.706 | 36 | 5 | 0.600 | 0.429 |
-| synergy | Kingambit, Maushold, Ogerpon-Cornerstone, Rillaboom, Tornadus, Urshifu | 0.867 | 65 | 14 | 0.786 | 0.215 |
-| siamese | Brambleghast, Heatran, Landorus-Therian, Ninetales-Alola, Ogerpon-Wellspring, Sableye | 0.723 | 52 | 18 | 0.556 | 0.230 |
+| model | team | predicted_win_rate | similar_in_training | training_players | held_out_similar_teams | held_out_players | held_out_win_rate | held_out_95ci |
+|---|---|---|---|---|---|---|---|---|
+| popularity | Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 0.539 | 1828 | 800 | 485 | 295 | 0.571 | 0.044 |
+| winrate | Brambleghast, Infernape, Landorus, Tornadus, Torterra, Urshifu | 0.644 | 42 | 18 | 15 | 9 | 0.533 | 0.252 |
+| bradley_terry | Brambleghast, Farigiraf, Heatran, Landorus, Ogerpon-Cornerstone, Rillaboom | 0.713 | 19 | 11 | 2 | 2 | 1.000 | 0.000 |
+| synergy | Flutter Mane, Garganacl, Kingambit, Ogerpon-Cornerstone, Rillaboom, Tornadus | 0.859 | 82 | 31 | 24 | 15 | 1.000 | 0.000 |
+| siamese | Heatran, Iron Bundle, Landorus-Therian, Ninetales-Alola, Ogerpon-Cornerstone, Sableye | 0.721 | 39 | 10 | 6 | 2 | 0.667 | 0.377 |
 
 ## Split: time
 8087 training matches, 2022 test matches (2023-12-15 to 2024-01-07); p1 won 51.8% of test matches. No matchup appears on both sides of the split.
@@ -47,12 +47,68 @@ The gain columns compare each model's per-match log loss with the better baselin
 
 ### Each model's top team, checked against held-out matches
 
-Each model, trained on the training matches only, recommends one team (at least 100 appearances per Pokémon, at least 30 similar training teams). `held_out_similar_teams` counts test-set teams sharing at least 4 of its six Pokémon, and `held_out_win_rate` is how often those teams won.
+Each model, trained on the training matches only, recommends one team (at least 100 appearances per Pokémon, similar training teams from at least 10 players). `held_out_similar_teams` counts test-set teams sharing at least 4 of its six Pokémon, `held_out_players` how many players brought them, and `held_out_win_rate` how often they won.
 
-| model | team | predicted_win_rate | similar_in_training | held_out_similar_teams | held_out_win_rate | held_out_95ci |
-|---|---|---|---|---|---|---|
-| popularity | Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 0.531 | 2001 | 312 | 0.558 | 0.055 |
-| winrate | Brambleghast, Landorus, Ogerpon-Cornerstone, Tornadus, Torterra, Urshifu | 0.696 | 66 | 9 | 0.444 | 0.325 |
-| bradley_terry | Brambleghast, Landorus, Ogerpon-Cornerstone, Skeledirge, Tornadus, Urshifu | 0.737 | 66 | 9 | 0.444 | 0.325 |
-| synergy | Chi-Yu, Farigiraf, Iron Hands, Landorus, Ursaluna, Urshifu | 0.881 | 59 | 0 | nan | nan |
-| siamese | Brambleghast, Landorus, Ogerpon-Cornerstone, Skeledirge, Tornadus, Urshifu | 0.719 | 66 | 9 | 0.444 | 0.325 |
+| model | team | predicted_win_rate | similar_in_training | training_players | held_out_similar_teams | held_out_players | held_out_win_rate | held_out_95ci |
+|---|---|---|---|---|---|---|---|---|
+| popularity | Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 0.531 | 2001 | 809 | 312 | 166 | 0.558 | 0.055 |
+| winrate | Brambleghast, Landorus, Ogerpon-Cornerstone, Tornadus, Torterra, Urshifu | 0.696 | 66 | 22 | 9 | 7 | 0.444 | 0.325 |
+| bradley_terry | Brambleghast, Iron Bundle, Landorus, Ogerpon-Cornerstone, Skeledirge, Urshifu | 0.737 | 24 | 10 | 2 | 2 | 0.500 | 0.693 |
+| synergy | Chi-Yu, Flutter Mane, Iron Hands, Landorus, Ogerpon-Cornerstone, Urshifu | 0.869 | 104 | 39 | 49 | 18 | 0.633 | 0.135 |
+| siamese | Brambleghast, Landorus, Ogerpon-Cornerstone, Skeledirge, Tornadus, Urshifu | 0.719 | 66 | 22 | 9 | 7 | 0.444 | 0.325 |
+
+## Split: player
+3103 training matches, 2088 test matches (2023-10-04 to 2024-01-07); p1 won 51.0% of test matches. No matchup appears on both sides of the split, and no player does either.
+
+### Predicting the winner from team preview
+
+The gain columns compare each model's per-match log loss with the better baseline on this split (`winrate`). Positive means fewer bits lost. The 95% interval comes from 2,000 bootstrap resamples of whole matchups.
+
+| model | accuracy | accuracy_95ci | auc | log_loss | log_loss_gain_vs_winrate | gain_95ci_low | gain_95ci_high |
+|---|---|---|---|---|---|---|---|
+| coin flip | 0.500 | 0.021 | 0.500 | 0.693 | -0.005 | -0.010 | -0.000 |
+| popularity | 0.505 | 0.021 | 0.513 | 0.694 | -0.006 | -0.010 | -0.000 |
+| winrate | 0.549 | 0.021 | 0.557 | 0.688 | 0.000 | 0.000 | 0.000 |
+| bradley_terry | 0.550 | 0.021 | 0.561 | 0.688 | -0.000 | -0.003 | 0.003 |
+| synergy | 0.551 | 0.021 | 0.569 | 0.688 | 0.000 | -0.007 | 0.007 |
+| siamese | 0.533 | 0.021 | 0.546 | 0.693 | -0.005 | -0.009 | -0.001 |
+
+### Each model's top team, checked against held-out matches
+
+Each model, trained on the training matches only, recommends one team (at least 100 appearances per Pokémon, similar training teams from at least 10 players). `held_out_similar_teams` counts test-set teams sharing at least 4 of its six Pokémon, `held_out_players` how many players brought them, and `held_out_win_rate` how often they won.
+
+| model | team | predicted_win_rate | similar_in_training | training_players | held_out_similar_teams | held_out_players | held_out_win_rate | held_out_95ci |
+|---|---|---|---|---|---|---|---|---|
+| popularity | Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 0.548 | 717 | 348 | 457 | 236 | 0.536 | 0.046 |
+| winrate | Brambleghast, Gholdengo, Landorus, Ursaluna-Bloodmoon, Urshifu, Zapdos | 0.633 | 24 | 11 | 4 | 2 | 0.250 | 0.424 |
+| bradley_terry | Brambleghast, Heatran, Iron Bundle, Landorus, Urshifu, Zapdos | 0.719 | 27 | 14 | 6 | 4 | 0.333 | 0.377 |
+| synergy | Chi-Yu, Cresselia, Farigiraf, Iron Hands, Ursaluna, Urshifu | 0.819 | 49 | 18 | 15 | 12 | 0.467 | 0.252 |
+| siamese | Brambleghast, Dragonite, Farigiraf, Heatran, Urshifu, Zapdos | 0.680 | 23 | 10 | 39 | 11 | 0.692 | 0.145 |
+
+## Split: matchup (training cut to 3103)
+3103 training matches, 2035 test matches (2023-10-04 to 2024-01-03); p1 won 52.3% of test matches. No matchup appears on both sides of the split.
+
+### Predicting the winner from team preview
+
+The gain columns compare each model's per-match log loss with the better baseline on this split (`winrate`). Positive means fewer bits lost. The 95% interval comes from 2,000 bootstrap resamples of whole matchups.
+
+| model | accuracy | accuracy_95ci | auc | log_loss | log_loss_gain_vs_winrate | gain_95ci_low | gain_95ci_high |
+|---|---|---|---|---|---|---|---|
+| coin flip | 0.500 | 0.022 | 0.500 | 0.693 | -0.004 | -0.008 | 0.000 |
+| popularity | 0.522 | 0.022 | 0.531 | 0.692 | -0.002 | -0.007 | 0.002 |
+| winrate | 0.544 | 0.022 | 0.549 | 0.689 | 0.000 | 0.000 | 0.000 |
+| bradley_terry | 0.533 | 0.022 | 0.547 | 0.691 | -0.001 | -0.004 | 0.002 |
+| synergy | 0.547 | 0.022 | 0.571 | 0.687 | 0.003 | -0.004 | 0.010 |
+| siamese | 0.535 | 0.022 | 0.541 | 0.692 | -0.002 | -0.005 | 0.001 |
+
+### Each model's top team, checked against held-out matches
+
+Each model, trained on the training matches only, recommends one team (at least 100 appearances per Pokémon, similar training teams from at least 10 players). `held_out_similar_teams` counts test-set teams sharing at least 4 of its six Pokémon, `held_out_players` how many players brought them, and `held_out_win_rate` how often they won.
+
+| model | team | predicted_win_rate | similar_in_training | training_players | held_out_similar_teams | held_out_players | held_out_win_rate | held_out_95ci |
+|---|---|---|---|---|---|---|---|---|
+| popularity | Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 0.529 | 693 | 438 | 485 | 295 | 0.571 | 0.044 |
+| winrate | Brambleghast, Chi-Yu, Scream Tail, Sylveon, Tornadus, Urshifu | 0.601 | 12 | 10 | 14 | 9 | 0.643 | 0.251 |
+| bradley_terry | Chi-Yu, Maushold, Rillaboom, Scream Tail, Tornadus, Urshifu | 0.677 | 28 | 16 | 18 | 10 | 0.611 | 0.225 |
+| synergy | Chi-Yu, Farigiraf, Gholdengo, Maushold, Tornadus, Urshifu | 0.799 | 27 | 21 | 38 | 25 | 0.579 | 0.157 |
+| siamese | Chi-Yu, Maushold, Rillaboom, Sylveon, Tornadus, Urshifu | 0.593 | 29 | 17 | 18 | 10 | 0.611 | 0.225 |
