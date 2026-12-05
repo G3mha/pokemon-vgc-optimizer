@@ -22,7 +22,7 @@ python -m vgc prepare     # replay snapshot -> data/processed/matches.csv
 python -m vgc evaluate    # train every model on held-out splits -> results/evaluation.md
 python -m vgc train       # fit the default model on every match -> models/
 python -m vgc recommend   # search for teams
-python -m pytest          # 26 tests
+python -m pytest          # 27 tests
 ```
 
 None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below.
@@ -159,7 +159,7 @@ Holding out accounts, at equal training size:
 | synergy | 52.6% | 0.694 | 0.544 | 53.8% | 0.683 | 0.573 |
 | siamese | 52.0% | 0.692 | 0.527 | 53.5% | 0.689 | 0.547 |
 
-With 3,166 training matches, accounts the models never saw are harder to predict than matchups they never saw. On the control, `synergy`'s gain over `winrate` is clear of zero (0.006, 0.002 to 0.010). On held-out accounts it isn't (-0.002, -0.009 to 0.004), and no model gets past 52.7% accuracy. One random split could be luck, so both were re-run with seeds 1 to 4 (outside `evaluate`). `synergy`'s gain was above zero on the control all five times and at or below zero on held-out accounts all five times. So some of `synergy`'s edge on the matchup split comes from accounts that also played in training, and the matchup numbers above overstate how well it predicts games between new players.
+With 3,166 training matches, accounts the models never saw are harder to predict than matchups they never saw. On the control, `synergy`'s gain over `winrate` is clear of zero (0.006, 0.002 to 0.010). On held-out accounts it isn't (-0.002, -0.009 to 0.004), and no model gets past 52.7% accuracy. One random split could be luck, so `evaluate` repeats both with four more seeds (the last table in `results/evaluation.md`). Across the five, `synergy`'s gain on the control was positive every time and clear of zero twice. On held-out accounts it ranged from -0.012 to 0.000, and once it was clearly below zero. So some of `synergy`'s edge on the matchup split comes from accounts that also played in training, and the matchup numbers above overstate how well it predicts games between new players.
 
 So team preview carries a small signal about who wins, mostly through pairs of teammates. It needs thousands of matches to show up, it weakens when you predict later games, and on players the model hasn't seen it doesn't show up at all at this training size. The 2023 neural judge, once its label is fixed, does no better than adding up per-Pokémon weights.
 
