@@ -2,9 +2,10 @@
 
 The repo ships the result (data/raw/regE_replays.jsonl.gz), so reproducing the
 experiment never needs this. Each record keeps only what parsing needs: replay id,
-timestamps, ladder ratings, the team-preview lines, the result, and a hash of each
-player's Showdown id so matches can be grouped by player. Usernames and the
-turn-by-turn log are dropped. The hash is for grouping, not anonymity: the replay id
+timestamps, ladder ratings, the team-preview lines, the result, a hash of each
+player's Showdown id so matches can be grouped by player, and the battle lines that
+reveal what each side brought, used and held. Usernames, chat and nicknames are
+dropped; the rest of the turn-by-turn log isn't kept. The hash is for grouping, not anonymity: the replay id
 opens the public replay, usernames included.
 """
 import gzip
@@ -62,12 +63,49 @@ def player_hash(name):
     return hashlib.sha256(_toid(name).encode()).hexdigest()[:12]
 
 
+IDENT = re.compile(r"p([12])([a-d]?): ([^|]*)")
+SWITCHES = {"switch", "drag", "replace"}
+# -activate carries Skill Swap and other ability transfers; -transform marks a Ditto copying moves
+REVEALS = {"move", "-item", "-enditem", "-ability", "-terastallize", "-activate", "-transform"}
+
+
+def battle_lines(log):
+    """Switch-ins, moves, and item, ability and Tera reveals, with each nickname replaced by its species.
+
+    Only battle-protocol lines are kept ('-' tags and the named ones), never chat, so no player-written
+    text is stored. Lines keep their [from]/[of] tags and field slots (p1a, p1b), so who owns a revealed
+    item, and which slot Zoroark's Illusion was hiding in, can be decided later.
+    """
+    species, out = {}, []
+    for line in log.split("\n"):
+        parts = line.split("|")
+        tag = parts[1] if len(parts) > 2 else ""
+        if tag in SWITCHES:
+            m = IDENT.match(parts[2])
+            species[(m[1], m[3])] = parts[3].split(", ")[0]
+            out.append(f"{tag}|p{m[1]}{m[2]}: {species[(m[1], m[3])]}")
+        elif tag in REVEALS or (tag.startswith("-") and ("item: " in line or "ability: " in line)):
+            out.append(IDENT.sub(lambda m: f"p{m[1]}{m[2]}: {species.get((m[1], m[3]), '?')}", "|".join(parts[1:])))
+    return out
+
+
 def compact(replay):
     names, elo, poke, win, tie, played_at = {}, {}, [], None, False, None
+    rules, rated, turns, lost = [], None, 0, {}
     for line in replay["log"].split("\n"):
         parts = line.split("|")
         tag = parts[1] if len(parts) > 1 else ""
-        if tag == "t:" and played_at is None:
+        if tag == "rule":
+            rules.append(parts[2])
+        elif tag == "rated":
+            rated = parts[2] if len(parts) > 2 else ""
+        elif tag == "turn":
+            turns += 1
+        elif tag == "-message":
+            for ending, how in ((" forfeited.", "forfeit"), (" lost due to inactivity.", "timer")):
+                if parts[2].endswith(ending):
+                    lost[_toid(parts[2][: -len(ending)])] = how
+        elif tag == "t:" and played_at is None:
             played_at = int(parts[2])
         elif tag == "player" and len(parts) > 3 and parts[3]:
             names.setdefault(parts[2], _toid(parts[3]))
@@ -88,7 +126,12 @@ def compact(replay):
         "elo": [elo.get("p1"), elo.get("p2")],
         "winner": winner,
         "players": [player_hash(names[s]) if s in names else None for s in ("p1", "p2")],
+        "rules": rules,
+        "rated": rated,  # None unrated, "" ladder, or a label such as "Tournament battle"
+        "turns": turns,
+        "lost_by": [lost.get(names.get(s)) for s in ("p1", "p2")],  # "forfeit" or "timer" for the side that ended it
         "poke": poke,
+        "battle": battle_lines(replay["log"]),
     }
 
 
