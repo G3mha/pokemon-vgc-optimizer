@@ -22,7 +22,7 @@ python -m vgc prepare     # replay snapshot -> data/processed/matches.csv
 python -m vgc evaluate    # train every model on held-out splits -> results/evaluation.md
 python -m vgc train       # fit the default model on every match -> models/
 python -m vgc recommend   # search for teams
-python -m pytest          # 15 tests
+python -m pytest          # 19 tests
 ```
 
 None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below.
@@ -38,7 +38,7 @@ python -m vgc train --model synergy && python -m vgc recommend --model synergy
 
 ## Data
 
-`data/raw/regE_replays.jsonl.gz` (487 KB) holds all 10,278 public `gen9vgc2023regulatione` replays that Showdown's replay search returned on 2026-12-04. Each line keeps the replay id, the start and upload times, both players' ladder ratings when the game was rated, the team-preview lines and the result. Usernames and the turn-by-turn log aren't kept.
+`data/raw/regE_replays.jsonl.gz` (634 KB) holds all 10,278 public `gen9vgc2023regulatione` replays that Showdown's replay search returned on 2026-12-04. Each line keeps the replay id, the start and upload times, both players' ladder ratings when the game was rated, the team-preview lines, the result, and a 12-character SHA-256 hash of each player's Showdown id. The usernames themselves and the turn-by-turn log aren't kept. The hash only groups matches by player; it isn't anonymity, since the replay id opens the public replay, usernames included. The replays were fetched again on 2026-12-05 to add the hashes, and every one came back with the same contents.
 
 `python -m vgc prepare` turns that into `data/processed/matches.csv`, one row per battle:
 
@@ -46,6 +46,7 @@ python -m vgc train --model synergy && python -m vgc recommend --model synergy
 | --- | --- |
 | `match_id` | Showdown replay id. `https://replay.pokemonshowdown.com/<match_id>` opens the replay. |
 | `played_at` | When the battle started (UTC). |
+| `p1_player`, `p2_player` | Hash of each player's Showdown id. |
 | `p1_elo`, `p2_elo` | Ladder ratings at the start, empty for unrated games (31%). |
 | `winner` | `1` or `2`. |
 | `p1_1` ... `p2_6` | Each side's six Pokémon, sorted by name. |
@@ -58,7 +59,7 @@ What `prepare` does on the way:
 - Removes duplicates: the same battle saved under two replay ids, or the same start time with the same teams. This snapshot had none. The 560 duplicates in the 2023 CSV came from re-running the old scraper into the same file.
 - Stops if a team contains a Pokémon banned in Regulation E (restricted legendaries and mythicals).
 
-That leaves 10,109 matches with 517 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07. 9,935 of them (98%) are from December 2023, because Showdown's search now returns few older replays. So this is the end of Regulation E's run, after Indigo Disk came out, and not the whole format.
+That leaves 10,109 matches with 517 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07. 9,935 of them (98%) are from December 2023, because Showdown's search now returns few older replays. So this is the end of Regulation E's run, after Indigo Disk came out, and not the whole format. The matches come from 7,073 accounts. Half played once, and the busiest 10% brought 40% of all teams.
 
 `data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii. It's used to group forms for the Species Clause. It predates Indigo Disk, so 12 species Showdown allowed by December (Incineroar, Walking Wake, Comfey, Kingdra, the Sinnoh starters and Perrserker) aren't on it. `prepare` lists them.
 
@@ -76,7 +77,7 @@ Here's what replaced each:
 1. Team-preview names keep their forms (`Ogerpon-Hearthflame`, `Chi-Yu`, `Tauros-Paldea-Aqua`). Every match keeps its replay id and start time, and duplicates are removed.
 2. Every model is trained on "did player 1 win," so a higher strength always means more likely to win. A test checks this for each model. The search works on integer ids and only builds teams of six distinct, legal species.
 3. Each model is a fresh object with its own parameters. A test trains several in a row and checks the first one's weights don't change.
-4. Splits hold out whole matchups, and the code checks no matchup is on both sides. Results also come from a second split that tests on the most recent games.
+4. Splits hold out whole matchups, and the code checks no matchup is on both sides. Results also come from a split that tests on the most recent games and one that tests on players never seen in training.
 
 ## Models
 
@@ -94,12 +95,14 @@ Every model gives a team a strength `f`, and the chance team A beats team B is `
 
 ## Results
 
-Full tables are in [`results/evaluation.md`](./results/evaluation.md). Two splits, each holding out 20% of matches with no matchup on both sides:
+Full tables are in [`results/evaluation.md`](./results/evaluation.md). Every split holds out about 20% of matches, and no matchup is on both sides:
 
 - **matchup**: random matchups go to test (8,074 train, 2,035 test).
 - **time**: the most recent matchups go to test (8,087 train, 2,022 test, from 2023-12-15 to 2024-01-07).
+- **player**: 3,163 of the 7,073 accounts (45%) are held out. Test is matches between two held-out accounts, training is matches with neither. The 4,909 matches between the groups are dropped, and so are 9 test matches whose matchup also appears in training (3,103 train, 2,088 test). No account is on both sides.
+- **matchup, training cut to 3,103**: the matchup split with training shrunk to the player split's size, so the two can be compared fairly.
 
-Predicting the winner from team preview:
+Predicting the winner from team preview, with all the training data:
 
 | Model | Accuracy (matchup) | Log loss (matchup) | AUC (matchup) | Accuracy (time) | Log loss (time) | AUC (time) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -115,57 +118,71 @@ Accuracy has a 95% interval of about ±2.2 points at this test size. To compare 
 - On the matchup split, `synergy` is the only model whose gain over the `winrate` baseline is clear of zero: 0.016, 95% interval 0.007 to 0.024. `bradley_terry` (0.003, -0.000 to 0.006) and `siamese` (0.002, -0.005 to 0.008) aren't.
 - On the time split nothing clearly beats the `popularity` baseline. `synergy` gains 0.008 (-0.003 to 0.019), and `siamese` does worse (-0.010, -0.022 to 0.000).
 
-So team preview carries a small, real signal about who wins, mostly through pairs of teammates, and it weakens when you predict later games. The 2023 neural judge, once its label is fixed, does no better than adding up per-Pokémon weights.
+Holding out accounts, at equal training size:
+
+| Model | Accuracy (player) | Log loss (player) | AUC (player) | Accuracy (control) | Log loss (control) | AUC (control) |
+| --- | --- | --- | --- | --- | --- | --- |
+| popularity | 50.5% | 0.694 | 0.513 | 52.2% | 0.692 | 0.531 |
+| winrate | 54.9% | 0.688 | 0.557 | 54.4% | 0.689 | 0.549 |
+| bradley_terry | 55.0% | 0.688 | 0.561 | 53.3% | 0.691 | 0.547 |
+| synergy | 55.1% | 0.688 | 0.569 | 54.7% | 0.687 | 0.571 |
+| siamese | 53.3% | 0.693 | 0.546 | 53.5% | 0.692 | 0.541 |
+
+Unseen accounts are about as predictable as unseen matchups when both get 3,103 training matches. So the matchup results above aren't inflated by the same accounts appearing in training and test. The drop from 58.5% to about 55% comes from training on 2.6 times fewer matches, and at this size no model's gain over `winrate` is clear of zero (`synergy`: 0.000, -0.007 to 0.007 on the player split).
+
+So team preview carries a small, real signal about who wins, mostly through pairs of teammates. It needs thousands of matches to show up, and it weakens when you predict later games. The 2023 neural judge, once its label is fixed, does no better than adding up per-Pokémon weights.
 
 The recommendations are harder to check. In each split, every model trained on the training games picked its best team, and `evaluate` looked at how test-set teams sharing 4+ of those Pokémon did:
 
-| Model's pick | Split | Model's estimate | Similar test teams | They won |
+| Split | Model's pick | Model's estimate | Similar test teams (accounts) | They won |
 | --- | --- | --- | --- | --- |
-| popularity: Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | matchup | 53.9% | 485 | 57.1% ± 4.4 |
-| synergy: Kingambit, Maushold, Ogerpon-Cornerstone, Rillaboom, Tornadus, Urshifu | matchup | 86.7% | 14 | 78.6% ± 21.5 |
-| popularity: same team | time | 53.1% | 312 | 55.8% ± 5.5 |
-| synergy: Chi-Yu, Farigiraf, Iron Hands, Landorus, Ursaluna, Urshifu | time | 88.1% | 0 | n/a |
+| matchup | popularity: Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 53.9% | 485 (295) | 57.1% ± 4.4 |
+| matchup | synergy: Flutter Mane, Garganacl, Kingambit, Ogerpon-Cornerstone, Rillaboom, Tornadus | 85.9% | 24 (15) | 24 of 24 |
+| time | popularity: same team | 53.1% | 312 (166) | 55.8% ± 5.5 |
+| time | synergy: Chi-Yu, Flutter Mane, Iron Hands, Landorus, Ogerpon-Cornerstone, Urshifu | 86.9% | 49 (18) | 63.3% ± 13.5 |
+| player | popularity: same team | 54.8% | 457 (236) | 53.6% ± 4.6 |
+| player | synergy: Chi-Yu, Cresselia, Farigiraf, Iron Hands, Ursaluna, Urshifu | 81.9% | 15 (12) | 46.7% ± 25.2 |
 
-The model's estimates run far above anything measured, and there are too few similar held-out teams to show its picks beat the most popular team. Treat recommendations as teams worth testing, not as proven better teams.
+The matchup split's 24 wins out of 24 aren't evidence. 14 of those 15 accounts belong to the fresh-account run described under Limitations, and 12 of them also played in the training games. On the player split, where every test account is new, `synergy`'s pick did no better than the most popular team. The model's estimates run far above anything measured, and there are too few similar held-out teams to show its picks beat the most popular team. Treat recommendations as teams worth testing, not as proven better teams.
 
 ## Example recommendations
 
 `python -m vgc recommend` with the default `synergy` model trained on every match (first and third of three teams shown):
 
 ```
-Team 1: estimated win rate vs the field 88.5% (synergy)
+Team 1: estimated win rate vs the field 87.1% (synergy)
   Pokémon                contribution   teams  their win rate
-  Garganacl                   +6.8 pts     400           48.8%
-  Maushold                    +8.2 pts     542           51.1%
-  Ogerpon-Cornerstone        +10.5 pts     359           60.4%
-  Rillaboom                  +13.1 pts    4061           52.5%
-  Tornadus                   +14.0 pts    5425           51.8%
-  Urshifu                     +6.8 pts    5995           51.6%
-  55 teams in the data share 4+ of these Pokémon; they won 90.9%.
+  Chi-Yu                      +8.5 pts    2053           54.0%
+  Farigiraf                   +6.2 pts    1372           53.9%
+  Landorus                   +12.0 pts     896           56.9%
+  Ogerpon-Cornerstone        +12.6 pts     359           60.4%
+  Tornadus                    +5.5 pts    5425           51.8%
+  Urshifu                     +8.2 pts    5995           51.6%
+  66 teams from 21 players in the data share 4+ of these Pokémon; they won 75.8%.
 
-Team 3: estimated win rate vs the field 87.2% (synergy)
+Team 3: estimated win rate vs the field 86.8% (synergy)
   Pokémon                contribution   teams  their win rate
-  Landorus                    +5.5 pts     896           56.9%
-  Maushold                    +8.9 pts     542           51.1%
-  Ogerpon-Cornerstone        +14.2 pts     359           60.4%
-  Rillaboom                   +6.9 pts    4061           52.5%
-  Tornadus                    +8.4 pts    5425           51.8%
-  Urshifu                    +11.6 pts    5995           51.6%
-  311 teams in the data share 4+ of these Pokémon; they won 56.6%.
+  Brambleghast                +5.9 pts     362           59.1%
+  Chi-Yu                      +8.5 pts    2053           54.0%
+  Landorus                   +11.4 pts     896           56.9%
+  Ogerpon-Cornerstone        +12.6 pts     359           60.4%
+  Tornadus                    +5.7 pts    5425           51.8%
+  Urshifu                     +8.6 pts    5995           51.6%
+  124 teams from 40 players in the data share 4+ of these Pokémon; they won 69.4%.
 ```
 
 With `--lock Dondozo --lock Tatsugiri --exclude "Flutter Mane"`:
 
 ```
-Team 1: estimated win rate vs the field 78.0% (synergy)
+Team 1: estimated win rate vs the field 82.1% (synergy)
   Pokémon                contribution   teams  their win rate
-  Chi-Yu                      +9.1 pts    2053           54.0%
-  Chien-Pao                   +6.3 pts    2880           49.9%
-  Dondozo                     +5.1 pts     778           50.9%
-  Landorus                    +9.2 pts     896           56.9%
-  Sinistcha                  +10.8 pts    2023           49.9%
-  Tatsugiri                   +6.6 pts     708           52.4%
-  33 teams in the data share 4+ of these Pokémon; they won 42.4%.
+  Chi-Yu                      +8.0 pts    2053           54.0%
+  Cresselia                   +9.5 pts    1036           47.6%
+  Dondozo                     +7.1 pts     778           50.9%
+  Farigiraf                  +11.3 pts    1372           53.9%
+  Gholdengo                  +11.5 pts    3233           50.6%
+  Tatsugiri                   +7.3 pts     708           52.4%
+  17 teams from 10 players in the data share 4+ of these Pokémon; they won 64.7%.
 ```
 
 How to read each number:
@@ -173,7 +190,7 @@ How to read each number:
 - **Estimated win rate vs the field**: the model's average predicted chance of beating each of the 20,218 teams brought in the dataset, from team preview alone. It's a ranking score, and it's optimistic: the search picks the teams the model rates highest, which includes the ones it overrates.
 - **Contribution**: how many points the estimate drops if that slot is left blank (the value the model gives a Pokémon it never saw). It includes that Pokémon's pair weights with the other five.
 - **Teams / their win rate**: how many teams in the data included that Pokémon and how often they won. This is a plain count with no model involved.
-- **Similar teams**: how many teams in the data share at least 4 of the six, and how often they won. Every recommendation needs at least 30 of these (`--min-support`), so its score rests on real games. It's a closer look at reality than the estimate, though it's in-sample, and a few players repeating one team can dominate it (see Limitations). For the Dondozo team, the model says 78% and the 33 similar teams won 42.4%.
+- **Similar teams**: how many teams in the data share at least 4 of the six, how many players (accounts) brought them, and how often they won. Every recommendation needs similar teams from at least 10 players (`--min-support`), so one player repeating a team can't vouch for it alone. It's a closer look at reality than the estimate, though it's in-sample, and one person on several accounts still counts several times (see Limitations). For the Dondozo team, the model says 82.1% and the 17 similar teams won 64.7%.
 
 Every Pokémon the search may pick on its own appeared in at least 100 teams (`--min-games`), and locked Pokémon are allowed below that.
 
@@ -182,12 +199,8 @@ Every Pokémon the search may pick on its own appeared in at least 100 teams (`-
 - **No moves, items, abilities, Tera types, natures or stat spreads.** Two players with the same six can run completely different sets, and the model sees them as one team. This is the biggest gap, and it's why accuracy tops out near 58%.
 - **Team preview, not the four brought.** Each side picks four of its six after seeing the other team, and the model never sees which four.
 - **Hidden forms.** Team preview shows `Urshifu-*` for both Single Strike and Rapid Strike, so they're one Pokémon here, and so are the Greninja forms.
-- **Player skill counts as team strength.** A strong player makes their team look strong, and a few players repeating one team can fill the "similar teams" count. Two cases from this data:
-  - The 94 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus (the default run's second team) won 93 times between December 7 and 23. Their ladder ratings keep resetting to 1000, the starting rating, and climbing to about 1,130. That pattern fits one player on fresh accounts beating beginners.
-  - 22 of Team 1's 55 similar teams are one exact six (Annihilape, Maushold, Regieleki, Rillaboom, Tornadus, Urshifu), played between December 12 and 23 at ratings 1,163 to 1,381 and winning 21 times.
-
-  Usernames aren't stored, so neither case can be traced to a player, and the splits hold out matchups, not players. Games from one player's run can sit on both sides. Half of rated games include a player below 1,172, and 6.8% include a brand-new account at exactly 1000.
-- **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. Team 3's estimate is 87.2% and its 311 similar teams won 56.6%. The Dondozo team's is 78.0% against 42.4%. On held-out data (Results) no estimate has been confirmed.
+- **Player skill counts as team strength, and accounts aren't people.** A strong player makes their team look strong. The player split and the player-based evidence rule handle what account ids can show. For example, all 22 games of one exact six (Annihilape, Maushold, Regieleki, Rillaboom, Tornadus, Urshifu) came from one account, and now count once. They can't handle one person on several accounts. The 94 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 93 times between December 7 and 23, across 27 accounts. 18 of those accounts started at 1000, the rating every new account gets, most played 1 to 4 games, and on December 22 four of them played back to back between 20:12 and 21:21 without overlapping. That fits one person cycling fresh accounts and beating beginners, and each account gets its own hash. Half of rated games include a player below 1,172, and 6.8% include an account at exactly 1000.
+- **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. In the examples above, Team 1's estimate is 87.1% and its similar teams won 75.8%, Team 3's is 86.8% against 69.4%, and the Dondozo team's is 82.1% against 64.7%. On held-out data (Results), no estimate has been confirmed.
 - **A narrow window.** 98% of matches are from December 2023, the end of Regulation E. They're public replays only, and 31% are unrated games whose players' strength is unknown.
 - **No battle simulation.** Nothing here plays a battle out, so a recommendation is a team-preview pattern, not a tested game plan.
 - **Regulation E only.** Other formats need their own replays and a new species list.
