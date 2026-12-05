@@ -133,10 +133,11 @@ def grouped_bootstrap(values, groups, n=2000, seed=0):
     return np.percentile(sums[picks].sum(1) / counts[picks].sum(1), [2.5, 97.5])
 
 
-def evaluate(df, how, seed=0, max_train=None):
+def evaluate(df, how, seed=0, max_train=None, recommend=True):
     """Train every model on the same matchup-disjoint split and score it on the held-out matches.
 
     max_train: keep only this many random training matches, to compare splits at equal training size.
+    recommend: also have each model pick its best team and check it against the held-out matches.
     """
     train, test = data.split(df, how, seed=seed)
     if max_train:
@@ -152,6 +153,8 @@ def evaluate(df, how, seed=0, max_train=None):
         vocab, model = fit(train, name)
         A, B = (vocab.encode(t) for t in data.teams(test))
         probs[name] = model.prob(A, B)
+        if not recommend:
+            continue
         try:
             best = Recommender(train, vocab, model).recommend(n=1, seed=seed)[0]
         except ValueError as e:  # a small dataset (say, prepare --min-elo) can leave no team that meets the rules
@@ -197,3 +200,26 @@ def evaluate(df, how, seed=0, max_train=None):
         "best_baseline": baseline,
     }
     return info, pd.DataFrame(rows), pd.DataFrame(picks)
+
+
+def seed_check(df, seeds):
+    """Each model's gain over the best baseline on the player split and its size-matched control, per seed.
+
+    One player split is one random draw of accounts, so a gap between it and its control can be luck.
+    Repeating both with fresh seeds shows whether the gap holds.
+    """
+    rows = []
+    for seed in seeds:
+        held = evaluate(df, "player", seed, recommend=False)
+        control = evaluate(df, "matchup", seed, max_train=held[0]["train_matches"], recommend=False)
+        for split, (info, scores, _) in (("player", held), ("control", control)):
+            gain = scores[f"log_loss_gain_vs_{info['best_baseline']}"]
+            rows += [
+                {"seed": seed, "split": split, "train_matches": info["train_matches"],
+                 "test_matches": info["test_matches"], "baseline": info["best_baseline"], "model": m,
+                 "gain": g, "gain_95ci_low": lo, "gain_95ci_high": hi, "accuracy": acc}
+                for m, g, lo, hi, acc in zip(scores.model, gain, scores.gain_95ci_low, scores.gain_95ci_high,
+                                             scores.accuracy, strict=True)
+                if m not in (*BASELINES, "coin flip")
+            ]
+    return pd.DataFrame(rows)

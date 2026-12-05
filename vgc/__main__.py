@@ -11,6 +11,7 @@ from .models import MODELS
 RESULTS = Path("results")
 MODEL_DIR = Path("models")
 DEFAULT_MODEL = "synergy"  # best held-out log loss on both splits (results/evaluation.md)
+SEEDS = 5  # fresh player splits (and controls) in the seed check
 
 
 def markdown(df):
@@ -73,8 +74,26 @@ def cmd_evaluate(args):
         ]
         dump.append({**info, "scores": scores.to_dict("records"), "top_teams": picks.to_dict("records")})
         print(f"\n[{info['split']}] {info}\n{scores.to_string(index=False)}\n{picks.to_string(index=False)}")
+    check = pipeline.seed_check(df, range(args.seed, args.seed + SEEDS))
+    check["cell"] = [f"{g:+.3f} ({lo:+.3f} to {hi:+.3f})"
+                     for g, lo, hi in zip(check.gain, check.gain_95ci_low, check.gain_95ci_high, strict=True)]
+    wide = check.pivot(index=["seed", "split", "train_matches", "test_matches", "baseline"], columns="model",
+                       values="cell").reset_index()
+    report += [
+        f"\n## Player split vs its control, over {SEEDS} seeds\n\n",
+        (
+            "One player split is one random draw of accounts. Each row below is a fresh split: `player` holds out "
+            "accounts, and `control` is a matchup split with training cut to the same size. Each model column is "
+            "its log-loss gain over that split's better baseline, with the 95% bootstrap interval.\n\n"
+        ),
+        markdown(wide),
+        "\n",
+    ]
+    print(f"\n[seed check]\n{wide.to_string(index=False)}")
     (RESULTS / "evaluation.md").write_text("".join(report))
-    (RESULTS / "evaluation.json").write_text(json.dumps(dump, indent=2, default=float))
+    (RESULTS / "evaluation.json").write_text(
+        json.dumps({"splits": dump, "seed_check": check.drop(columns="cell").to_dict("records")}, indent=2, default=float)
+    )
     print(f"\nwrote {RESULTS / 'evaluation.md'}")
 
 

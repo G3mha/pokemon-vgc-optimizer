@@ -53,3 +53,12 @@ def test_evaluate_reports_when_no_team_meets_the_rules(synthetic):
     info, scores, picks = pipeline.evaluate(df, "matchup")
     assert len(scores) == 6 and scores.log_loss.notna().all()
     assert picks.team.str.startswith("none:").all()
+
+
+def test_seed_check_pairs_each_player_split_with_a_same_size_control(synthetic):
+    df, _, _ = synthetic(1500)
+    check = pipeline.seed_check(df, range(2))
+    assert len(check) == 2 * 2 * 3  # seeds x (player, control) x non-baseline models
+    sizes = check.groupby(["seed", "split"]).train_matches.first().unstack()
+    assert (sizes.player == sizes.control).all()
+    assert check.gain.notna().all() and set(check.model) == {"bradley_terry", "synergy", "siamese"}
