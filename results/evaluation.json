@@ -1,0 +1,238 @@
+[
+  {
+    "split": "matchup",
+    "train_matches": 8074,
+    "test_matches": 2035,
+    "test_from": "2023-10-04",
+    "test_to": "2024-01-03",
+    "test_p1_win_rate": 0.5233415233415234,
+    "best_baseline": "winrate",
+    "scores": [
+      {
+        "model": "coin flip",
+        "accuracy": 0.5,
+        "accuracy_95ci": 0.02172420382755216,
+        "auc": 0.5,
+        "log_loss": 0.6931471805599454,
+        "log_loss_gain_vs_winrate": -0.011441795384955043,
+        "gain_95ci_low": -0.01576821667187397,
+        "gain_95ci_high": -0.007110989244835232
+      },
+      {
+        "model": "popularity",
+        "accuracy": 0.5228501228501229,
+        "accuracy_95ci": 0.021701506335202264,
+        "auc": 0.5300319442427762,
+        "log_loss": 0.6917616112852147,
+        "log_loss_gain_vs_winrate": -0.010056226110224416,
+        "gain_95ci_low": -0.014415225416816823,
+        "gain_95ci_high": -0.005669362320074645
+      },
+      {
+        "model": "winrate",
+        "accuracy": 0.5616707616707617,
+        "accuracy_95ci": 0.02155832393806166,
+        "auc": 0.5934703063743285,
+        "log_loss": 0.6817053851749902,
+        "log_loss_gain_vs_winrate": 0.0,
+        "gain_95ci_low": 0.0,
+        "gain_95ci_high": 0.0
+      },
+      {
+        "model": "bradley_terry",
+        "accuracy": 0.5773955773955773,
+        "accuracy_95ci": 0.021462366656022913,
+        "auc": 0.5985765451817433,
+        "log_loss": 0.6789552899878076,
+        "log_loss_gain_vs_winrate": 0.002750095187182583,
+        "gain_95ci_low": -0.00013010652133751805,
+        "gain_95ci_high": 0.005759103623368496
+      },
+      {
+        "model": "synergy",
+        "accuracy": 0.5852579852579852,
+        "accuracy_95ci": 0.02140605096395705,
+        "auc": 0.6274647887323943,
+        "log_loss": 0.6658080538937841,
+        "log_loss_gain_vs_winrate": 0.015897331281206257,
+        "gain_95ci_low": 0.007376404482399497,
+        "gain_95ci_high": 0.024398286004466453
+      },
+      {
+        "model": "siamese",
+        "accuracy": 0.576904176904177,
+        "accuracy_95ci": 0.021465700975509552,
+        "auc": 0.6014224868108997,
+        "log_loss": 0.6801371902608724,
+        "log_loss_gain_vs_winrate": 0.0015681949141178573,
+        "gain_95ci_low": -0.0051080806002031,
+        "gain_95ci_high": 0.00798116503871518
+      }
+    ],
+    "top_teams": [
+      {
+        "model": "popularity",
+        "team": "Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu",
+        "predicted_win_rate": 0.5390764224117478,
+        "similar_in_training": 1828,
+        "held_out_similar_teams": 485,
+        "held_out_win_rate": 0.5711340206185567,
+        "held_out_95ci": 0.04404686623503506
+      },
+      {
+        "model": "winrate",
+        "team": "Brambleghast, Infernape, Landorus, Tornadus, Torterra, Urshifu",
+        "predicted_win_rate": 0.643858174530865,
+        "similar_in_training": 42,
+        "held_out_similar_teams": 15,
+        "held_out_win_rate": 0.5333333333333333,
+        "held_out_95ci": 0.252471985978056
+      },
+      {
+        "model": "bradley_terry",
+        "team": "Brambleghast, Farigiraf, Heatran, Landorus, Ogerpon-Cornerstone, Urshifu",
+        "predicted_win_rate": 0.7063733582001027,
+        "similar_in_training": 36,
+        "held_out_similar_teams": 5,
+        "held_out_win_rate": 0.6,
+        "held_out_95ci": 0.4294144850840502
+      },
+      {
+        "model": "synergy",
+        "team": "Kingambit, Maushold, Ogerpon-Cornerstone, Rillaboom, Tornadus, Urshifu",
+        "predicted_win_rate": 0.8673690184971776,
+        "similar_in_training": 65,
+        "held_out_similar_teams": 14,
+        "held_out_win_rate": 0.7857142857142857,
+        "held_out_95ci": 0.2149418526020468
+      },
+      {
+        "model": "siamese",
+        "team": "Brambleghast, Heatran, Landorus-Therian, Ninetales-Alola, Ogerpon-Wellspring, Sableye",
+        "predicted_win_rate": 0.7230112323176947,
+        "similar_in_training": 52,
+        "held_out_similar_teams": 18,
+        "held_out_win_rate": 0.5555555555555556,
+        "held_out_95ci": 0.2295579338492601
+      }
+    ]
+  },
+  {
+    "split": "time",
+    "train_matches": 8087,
+    "test_matches": 2022,
+    "test_from": "2023-12-15",
+    "test_to": "2024-01-07",
+    "test_p1_win_rate": 0.5178041543026706,
+    "best_baseline": "popularity",
+    "scores": [
+      {
+        "model": "coin flip",
+        "accuracy": 0.5,
+        "accuracy_95ci": 0.02179392741127475,
+        "auc": 0.5,
+        "log_loss": 0.6931471805599454,
+        "log_loss_gain_vs_popularity": -0.0028064787437740673,
+        "gain_95ci_low": -0.004742166098895233,
+        "gain_95ci_high": -0.0007610480362817537
+      },
+      {
+        "model": "popularity",
+        "accuracy": 0.5291790306627102,
+        "accuracy_95ci": 0.021756784370520827,
+        "auc": 0.5481541890137879,
+        "log_loss": 0.6903407018161712,
+        "log_loss_gain_vs_popularity": 0.0,
+        "gain_95ci_low": 0.0,
+        "gain_95ci_high": 0.0
+      },
+      {
+        "model": "winrate",
+        "accuracy": 0.5257171117705243,
+        "accuracy_95ci": 0.021765080627772822,
+        "auc": 0.5433913746234664,
+        "log_loss": 0.692879243348703,
+        "log_loss_gain_vs_popularity": -0.002538541532531763,
+        "gain_95ci_low": -0.009554254335651316,
+        "gain_95ci_high": 0.004504535805151881
+      },
+      {
+        "model": "bradley_terry",
+        "accuracy": 0.536597428288823,
+        "accuracy_95ci": 0.0217354686664179,
+        "auc": 0.5524007542918717,
+        "log_loss": 0.6927864629379632,
+        "log_loss_gain_vs_popularity": -0.0024457611217920195,
+        "gain_95ci_low": -0.010657307925711013,
+        "gain_95ci_high": 0.005516638068659938
+      },
+      {
+        "model": "synergy",
+        "accuracy": 0.5667655786350149,
+        "accuracy_95ci": 0.02159875441293354,
+        "auc": 0.5875909191095438,
+        "log_loss": 0.6825029589009252,
+        "log_loss_gain_vs_popularity": 0.007837742915246113,
+        "gain_95ci_low": -0.0031740429145599857,
+        "gain_95ci_high": 0.018556894676708617
+      },
+      {
+        "model": "siamese",
+        "accuracy": 0.5499505440158259,
+        "accuracy_95ci": 0.02168490052522009,
+        "auc": 0.5522371611196826,
+        "log_loss": 0.7007541304709689,
+        "log_loss_gain_vs_popularity": -0.010413428654797637,
+        "gain_95ci_low": -0.021907886633943913,
+        "gain_95ci_high": 0.00029106347656412864
+      }
+    ],
+    "top_teams": [
+      {
+        "model": "popularity",
+        "team": "Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu",
+        "predicted_win_rate": 0.5310999922152156,
+        "similar_in_training": 2001,
+        "held_out_similar_teams": 312,
+        "held_out_win_rate": 0.5576923076923077,
+        "held_out_95ci": 0.05511100713348909
+      },
+      {
+        "model": "winrate",
+        "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Tornadus, Torterra, Urshifu",
+        "predicted_win_rate": 0.6964003052011418,
+        "similar_in_training": 66,
+        "held_out_similar_teams": 9,
+        "held_out_win_rate": 0.4444444444444444,
+        "held_out_95ci": 0.32464394339996944
+      },
+      {
+        "model": "bradley_terry",
+        "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Skeledirge, Tornadus, Urshifu",
+        "predicted_win_rate": 0.737447823914383,
+        "similar_in_training": 66,
+        "held_out_similar_teams": 9,
+        "held_out_win_rate": 0.4444444444444444,
+        "held_out_95ci": 0.32464394339996944
+      },
+      {
+        "model": "synergy",
+        "team": "Chi-Yu, Farigiraf, Iron Hands, Landorus, Ursaluna, Urshifu",
+        "predicted_win_rate": 0.8808815406544022,
+        "similar_in_training": 59,
+        "held_out_similar_teams": 0,
+        "held_out_win_rate": NaN,
+        "held_out_95ci": NaN
+      },
+      {
+        "model": "siamese",
+        "team": "Brambleghast, Landorus, Ogerpon-Cornerstone, Skeledirge, Tornadus, Urshifu",
+        "predicted_win_rate": 0.7191048207834709,
+        "similar_in_training": 66,
+        "held_out_similar_teams": 9,
+        "held_out_win_rate": 0.4444444444444444,
+        "held_out_95ci": 0.32464394339996944
+      }
+    ]
+  }
+]
