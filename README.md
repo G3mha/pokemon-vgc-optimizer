@@ -229,3 +229,7 @@ The two notebooks are the original 2023 coursework (Insper, Machine Learning, Pr
 - [@G3mha](https://github.com/G3mha)
 - [@AntonioAEMartins](https://github.com/AntonioAEMartins)
 - [@rafakatri](https://github.com/rafakatri)
+
+## License
+
+The code and docs are under the [MIT License](./LICENSE). The replay data in `data/raw/` comes from public Pokémon Showdown replays.
