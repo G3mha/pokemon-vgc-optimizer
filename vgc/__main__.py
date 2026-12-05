@@ -28,7 +28,7 @@ def cmd_collect(args):
 
 
 def cmd_prepare(args):
-    df, dropped, off_list = data.prepare()
+    df, dropped, off_list = data.prepare(args.min_elo)
     print(f"wrote {data.MATCHES}: {len(df)} matches played {df.played_at.min()[:10]} to {df.played_at.max()[:10]}")
     for reason, n in dropped.items():
         print(f"  dropped {n}: {reason}")
@@ -116,7 +116,9 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("collect", help="download the replays again (not needed: the snapshot is in the repo)")
     c.add_argument("--force", action="store_true", help="replace the committed snapshot")
-    sub.add_parser("prepare", help=f"turn the replay snapshot into {data.MATCHES}")
+    pr = sub.add_parser("prepare", help=f"turn the replay snapshot into {data.MATCHES}")
+    pr.add_argument("--min-elo", type=int, metavar="RATING",
+                    help="keep only rated games where both players started at this ladder rating or higher; drops unrated games")
     e = sub.add_parser("evaluate", help="compare every model on held-out matchups, dates and players; write results/")
     e.add_argument("--seed", type=int, default=0)
     t = sub.add_parser("train", help="fit one model on every match and save it to models/")

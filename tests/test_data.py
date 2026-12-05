@@ -69,3 +69,14 @@ def test_build_matches_keeps_player_hashes():
     rec["players"] = ["aaa", "bbb"]
     df, _ = data.build_matches([rec])
     assert (df.p1_player[0], df.p2_player[0], df.winner[0]) == ("aaa", "bbb", 2)
+
+
+def test_min_elo_keeps_only_games_where_both_players_qualify():
+    a, b = list("ABCDEF"), list("GHIJKL")
+    recs = [_record(f"gen9vgc2023regulatione-{i}", i, 1, a, b) for i in range(4)]
+    for r, elo in zip(recs, [[1400, 1350], [1400, 1250], [None, None], [1300, 1300]], strict=True):
+        r["elo"] = elo
+    df, dropped = data.build_matches(recs, min_elo=1300)
+    assert list(df.match_id) == ["gen9vgc2023regulatione-0", "gen9vgc2023regulatione-3"]
+    assert dropped["a player rated below 1300"] == 1 and dropped["unrated, so no rating to check"] == 1
+    assert len(data.build_matches(recs)[0]) == 4  # no filter by default

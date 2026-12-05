@@ -77,8 +77,12 @@ def battle_key(replay_id):
     return f"{m[1] or 'main'}-{m[2]}"
 
 
-def build_matches(records):
-    """Snapshot records -> one row per distinct battle. Returns (table, counts of what was dropped)."""
+def build_matches(records, min_elo=None):
+    """Snapshot records -> one row per distinct battle. Returns (table, counts of what was dropped).
+
+    min_elo: keep only rated games where both players' ladder ratings at the start were at least this.
+    Unrated games are dropped too, since there's no rating to check.
+    """
     rows, dropped, known = [], Counter(), load_species_list()
     for r in records:
         teams = {"p1": [], "p2": []}
@@ -115,6 +119,12 @@ def build_matches(records):
     df = df.drop_duplicates(["played_at", *P1, *P2])
     dropped["identical start time and teams"] += before - len(df)
     df[["p1_elo", "p2_elo"]] = df[["p1_elo", "p2_elo"]].astype("Int64")
+    if min_elo is not None:
+        unrated = (df.p1_elo.isna() | df.p2_elo.isna()).to_numpy()
+        low = ~unrated & (df[["p1_elo", "p2_elo"]].fillna(0) < min_elo).any(axis=1).to_numpy()
+        dropped["unrated, so no rating to check"] += int(unrated.sum())
+        dropped[f"a player rated below {min_elo}"] += int(low.sum())
+        df = df[~unrated & ~low]
     return df.drop(columns="battle").reset_index(drop=True), dropped
 
 
@@ -171,8 +181,8 @@ def split(df, how="matchup", test_size=0.2, seed=0):
     return df[~test].reset_index(drop=True), df[test].reset_index(drop=True)
 
 
-def prepare():
-    df, dropped = build_matches(load_snapshot())
+def prepare(min_elo=None):
+    df, dropped = build_matches(load_snapshot(), min_elo)
     known = load_species_list()
     names = sorted(set(df[P1 + P2].to_numpy().ravel()))
     banned = [n for n in names if base_species(n, known) in BANNED]
