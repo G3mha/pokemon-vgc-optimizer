@@ -25,7 +25,7 @@ python -m vgc recommend   # search for teams
 python -m pytest          # 28 tests
 ```
 
-None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below.
+None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below. A GitHub Actions job ([`reproduce.yml`](./.github/workflows/reproduce.yml)) checks this on every push: it rebuilds everything on Linux and fails if any committed file changes.
 
 Lock in Pokémon you want, rule out ones you don't, or pick another model:
 
