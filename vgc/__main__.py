@@ -12,6 +12,7 @@ RESULTS = Path("results")
 MODEL_DIR = Path("models")
 DEFAULT_MODEL = "synergy"  # best held-out log loss on both splits (results/evaluation.md)
 SEEDS = 5  # fresh matchup and player splits in the seed check
+DECIMALS = 6  # evaluation.json precision; Linux and macOS BLAS differ around the 15th digit
 
 
 def markdown(df):
@@ -77,7 +78,8 @@ def cmd_evaluate(args):
             markdown(picks),
             "\n",
         ]
-        dump.append({**info, "scores": scores.to_dict("records"), "top_teams": picks.to_dict("records")})
+        dump.append({**info, "scores": scores.round(DECIMALS).to_dict("records"),
+                     "top_teams": picks.round(DECIMALS).to_dict("records")})
         print(f"\n[{info['split']}] {info}\n{scores.to_string(index=False)}\n{picks.to_string(index=False)}")
     check = pipeline.seed_check(df, range(args.seed, args.seed + SEEDS))
     check["cell"] = [f"{g:+.3f} ({lo:+.3f} to {hi:+.3f})"
@@ -99,7 +101,8 @@ def cmd_evaluate(args):
     print(f"\n[seed check]\n{wide.to_string(index=False)}")
     (RESULTS / "evaluation.md").write_text("".join(report))
     (RESULTS / "evaluation.json").write_text(
-        json.dumps({"splits": dump, "seed_check": check.drop(columns="cell").to_dict("records")}, indent=2, default=float)
+        json.dumps({"splits": dump, "seed_check": check.drop(columns="cell").round(DECIMALS).to_dict("records")},
+                   indent=2, default=float)
     )
     print(f"\nwrote {RESULTS / 'evaluation.md'}")
 
