@@ -22,7 +22,7 @@ python -m vgc prepare     # replay snapshot -> data/processed/matches.csv
 python -m vgc evaluate    # train every model on held-out splits -> results/evaluation.md
 python -m vgc train       # fit the default model on every match -> models/
 python -m vgc recommend   # search for teams
-python -m pytest          # 21 tests
+python -m pytest          # 26 tests
 ```
 
 None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below.
@@ -38,7 +38,15 @@ python -m vgc train --model synergy && python -m vgc recommend --model synergy
 
 ## Data
 
-`data/raw/regE_replays.jsonl.gz` (634 KB) holds all 10,278 public `gen9vgc2023regulatione` replays that Showdown's replay search returned on 2026-12-04. Each line keeps the replay id, the start and upload times, both players' ladder ratings when the game was rated, the team-preview lines, the result, and a 12-character SHA-256 hash of each player's Showdown id. The usernames themselves and the turn-by-turn log aren't kept. The hash only groups matches by player; it isn't anonymity, since the replay id opens the public replay, usernames included. The replays were fetched again on 2026-12-05 to add the hashes, and every one came back with the same contents.
+`data/raw/regE_replays.jsonl.gz` (3.5 MB) holds all 10,278 public `gen9vgc2023regulatione` replays that Showdown's replay search returned on 2026-12-04. Each line keeps:
+
+- the replay id, the start and upload times, and both players' ladder ratings when the game was rated
+- the team-preview lines and the result, including whether the loser forfeited or ran out the timer, and the number of turns
+- the game's rules, and whether it was a ladder, tournament or unrated game
+- a 12-character SHA-256 hash of each player's Showdown id
+- the battle lines that show what each side sent out, used and held: switch-ins, moves, and item, ability and Tera reveals
+
+Usernames, chat and nicknames aren't kept. Each nickname in a battle line is replaced by the species it belongs to. The hash only groups matches by player; it isn't anonymity, since the replay id opens the public replay, usernames included. The replays were fetched again on 2026-12-05 to add the hashes and battle lines, and every one came back with the same contents.
 
 `python -m vgc prepare` turns that into `data/processed/matches.csv`, one row per battle:
 
@@ -49,6 +57,9 @@ python -m vgc train --model synergy && python -m vgc recommend --model synergy
 | `p1_player`, `p2_player` | Hash of each player's Showdown id. |
 | `p1_elo`, `p2_elo` | Ladder ratings at the start, empty for unrated games (31%). |
 | `winner` | `1` or `2`. |
+| `turns` | How many turns the game lasted. `0` means it ended at team preview. |
+| `ended_by` | `forfeit` or `timer` when the losing side ended the game that way, otherwise empty. |
+| `custom_rules` | Any rule beyond the standard Species and Item Clauses, otherwise empty. |
 | `p1_1` ... `p2_6` | Each side's six Pokémon, sorted by name. |
 
 What `prepare` does on the way:
@@ -58,10 +69,29 @@ What `prepare` does on the way:
 - Drops 168 replays where a team didn't have exactly six Pokémon (VGC allows four to six) and 1 played with custom rules that broke the Species Clause (four Crawdaunt).
 - Removes duplicates: the same battle saved under two replay ids, or the same start time with the same teams. This snapshot had none. The 560 duplicates in the 2023 CSV came from re-running the old scraper into the same file.
 - Stops if a team contains a Pokémon banned in Regulation E (restricted legendaries and mythicals).
+- Flags, but keeps, 21 games played with custom rules (Tera Type Preview, Protean Palace, which gives every Pokémon Protean, Scalemons, and a few more) and 62 that ended in a forfeit at team preview, before any Pokémon was sent out. Keeping them leaves the results below unchanged. Removing them is one filter on `custom_rules` and `turns`.
 
 That leaves 10,109 matches with 517 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07. 9,935 of them (98%) are from December 2023, because Showdown's search now returns few older replays. So this is the end of Regulation E's run, after Indigo Disk came out, and not the whole format. The matches come from 7,073 accounts. Half played once, and the busiest 10% brought 40% of all teams.
 
 To study stronger players only, `python -m vgc prepare --min-elo 1300` keeps rated games where both players started at 1,300 or higher. Unrated games are dropped too, since there's no rating to check. It rewrites `data/processed/matches.csv`, so `evaluate`, `train` and `recommend` all use the filtered set until you run plain `prepare` again. At 1,300 it keeps 1,929 matches, dropping 3,107 unrated games and 5,073 with a player below 1,300. On those, `synergy`'s gain over the best baseline is clear of zero only on the time split (0.021, 95% interval 0.005 to 0.037), and on the matchup, player and size-matched splits it isn't. At 1,600 only 89 matches remain, too few for any team to meet the recommendation rules, and `evaluate` reports that in place of a team.
+
+### What each Pokémon revealed in battle
+
+`prepare` also writes `data/processed/sets.csv.gz` (pandas reads it directly), one row per Pokémon a side actually sent out:
+
+| Column | Meaning |
+| --- | --- |
+| `match_id`, `side` | The match and the side (`1` or `2`). |
+| `pokemon` | Its team-preview name, as in `matches.csv`. |
+| `revealed_as` | The form it entered battle as. That settles forms team preview hides: of 3,683 Urshifu sent out, 2,921 were Rapid Strike. |
+| `item`, `ability`, `tera` | The first item, ability and Tera type it showed, if any. |
+| `moves` | Every move it chose, `/`-separated. |
+
+It covers 75,124 Pokémon from the 10,026 matches that reached the battle under standard rules. Every side brings four, and all four were seen for 81% of sides. On the rest, a Pokémon that was brought but never switched in left no trace. At least one move is known for 90% of Pokémon, an ability for 41%, an item for 33% and a Tera type for 21%. Everything here is what the battle happened to show. Flutter Mane showed an item in 1,783 of the 3,942 times it was sent out, and 1,438 of those were Booster Energy.
+
+Who owns a revealed item or ability isn't always the Pokémon on the line. `-damage|p2a: Grimmsnarl|…|[from] item: Rocky Helmet|[of] p1b: Amoonguss` is Amoonguss's helmet. The rules in `vgc/data.py` come from surveying every line shape in the 10,278 replays: heals belong to the healed Pokémon except Hospitality, item thieves own the ability and their victim owns the item, veils belong to the ally that blocks, and after Skill Swap, Mummy, Transform or Worry Seed a Pokémon's abilities and moves are borrowed until it switches out. Zoroark's Illusion is undone when it's revealed. After these rules no side has more than four Pokémon sent out, and the rarest abilities left on common Pokémon are all ones they can legally have.
+
+The models don't use this table yet. It's recorded during the battle, so a Pokémon that fainted early shows less, and using it to predict the winner would leak the outcome.
 
 `data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii. It's used to group forms for the Species Clause. It predates Indigo Disk, so 12 species Showdown allowed by December (Incineroar, Walking Wake, Comfey, Kingdra, the Sinnoh starters and Perrserker) aren't on it. `prepare` lists them.
 
@@ -199,8 +229,9 @@ Every Pokémon the search may pick on its own appeared in at least 100 teams (`-
 ## Limitations
 
 - **No moves, items, abilities, Tera types, natures or stat spreads.** Two players with the same six can run completely different sets, and the model sees them as one team. This is the biggest gap, and it's why accuracy tops out near 58%.
-- **Team preview, not the four brought.** Each side picks four of its six after seeing the other team, and the model never sees which four.
-- **Hidden forms.** Team preview shows `Urshifu-*` for both Single Strike and Rapid Strike, so they're one Pokémon here, and so are the Greninja forms.
+- **Team preview, not the four brought.** Each side picks four of its six after seeing the other team, and the models never see which four. `sets.csv.gz` records the four that were sent out, but no model uses it yet.
+- **Hidden forms.** Team preview shows `Urshifu-*` for both Single Strike and Rapid Strike, so the models treat them as one Pokémon, and the same goes for the Greninja forms. `sets.csv.gz` has the real form whenever it was sent out.
+- **Unusual games are still in.** The 21 custom-rule games and 62 team-preview forfeits are flagged in `matches.csv` but still used for training and evaluation.
 - **Player skill counts as team strength, and accounts aren't people.** A strong player makes their team look strong. The player split and the player-based evidence rule handle what account ids can show. For example, all 22 games of one exact six (Annihilape, Maushold, Regieleki, Rillaboom, Tornadus, Urshifu) came from one account, and now count once. They can't handle one person on several accounts. The 94 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 93 times between December 7 and 23, across 27 accounts. 18 of those accounts started at 1000, the rating every new account gets, most played 1 to 4 games, and on December 22 four of them played back to back between 20:12 and 21:21 without overlapping. That fits one person cycling fresh accounts and beating beginners, and each account gets its own hash. Half of rated games include a player below 1,172, and 6.8% include an account at exactly 1000.
 - **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. In the examples above, Team 1's estimate is 87.1% and its similar teams won 75.8%, Team 3's is 86.8% against 69.4%, and the Dondozo team's is 82.1% against 64.7%. On held-out data (Results), no estimate has been confirmed.
 - **A narrow window.** 98% of matches are from December 2023, the end of Regulation E. They're public replays only, and 31% are unrated games whose players' strength is unknown.
@@ -211,14 +242,14 @@ Every Pokémon the search may pick on its own appeared in at least 100 teams (`-
 
 ```
 vgc/collect.py      download replays from Showdown (one-time; already done)
-vgc/data.py         parse team preview, dedupe, legal-species checks, leak-free splits
+vgc/data.py         parse team preview and battle reveals, dedupe, legal-species checks, leak-free splits
 vgc/models.py       baselines, Bradley-Terry, synergy and siamese models
 vgc/search.py       genetic search over legal teams
 vgc/pipeline.py     fitting, recommending, explaining and evaluating
 vgc/__main__.py     the command line
 tests/              parsing, splitting, model direction, gradient check, search
 data/raw/           the replay snapshot
-data/processed/     the clean match table
+data/processed/     the clean match table and the revealed sets
 results/            evaluation output
 ```
 
