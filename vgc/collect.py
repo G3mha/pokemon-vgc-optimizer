@@ -6,6 +6,7 @@ timestamps, ladder ratings, the team-preview lines and the result. Usernames and
 turn-by-turn log are dropped.
 """
 import gzip
+import http.client
 import io
 import json
 import re
@@ -32,7 +33,7 @@ def _get(url, tries=5):
             if e.code == 404:
                 return None
             err = e
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:  # dropped connections, timeouts, bad JSON
             err = e
         time.sleep(2**attempt)
     raise RuntimeError(f"giving up on {url}: {err}")
