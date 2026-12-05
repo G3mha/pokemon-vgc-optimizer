@@ -172,4 +172,5 @@ def collect(workers=3, ids=None):
     with gzip.GzipFile(SNAPSHOT, "wb", mtime=0) as gz, io.TextIOWrapper(gz, "utf-8") as out:
         for r in records:
             out.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+    PARTIAL.unlink()  # the snapshot holds it all now; a stale copy would make the next download reuse old records
     print(f"wrote {len(records)} replays to {SNAPSHOT}")

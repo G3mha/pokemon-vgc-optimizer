@@ -22,7 +22,7 @@ python -m vgc prepare     # replay snapshot -> data/processed/matches.csv
 python -m vgc evaluate    # train every model on held-out splits -> results/evaluation.md
 python -m vgc train       # fit the default model on every match -> models/
 python -m vgc recommend   # search for teams
-python -m pytest          # 27 tests
+python -m pytest          # 28 tests
 ```
 
 None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below.

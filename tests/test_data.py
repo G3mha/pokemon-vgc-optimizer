@@ -201,3 +201,15 @@ def test_a_pokemon_back_in_another_form_is_one_row():
     sets = data.build_sets([rec], data.build_matches([rec])[0])
     palafin = sets[sets.pokemon == "Palafin"]
     assert len(palafin) == 1 and (palafin.revealed_as.iloc[0], palafin.moves.iloc[0]) == ("Palafin", "Jet Punch")
+
+
+def test_collect_starts_fresh_after_a_finished_download(tmp_path, monkeypatch):
+    from vgc import collect
+
+    monkeypatch.setattr(collect, "SNAPSHOT", tmp_path / "snapshot.jsonl.gz")
+    monkeypatch.setattr(collect, "PARTIAL", tmp_path / "tmp" / "partial.jsonl")
+    for version in (1, 2):
+        monkeypatch.setattr(collect, "_fetch", lambda rid, v=version: {"id": rid, "version": v})
+        collect.collect(ids=["a", "b"])
+        assert not collect.PARTIAL.exists()
+        assert [r["version"] for r in data.load_snapshot(collect.SNAPSHOT)] == [version, version]
