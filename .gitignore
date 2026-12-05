@@ -160,6 +160,7 @@ cython_debug/
 #.idea/
 
 data/tmp/
+legacy/data/tmp/
 .DS_Store
 
 # Trained models (python -m vgc train recreates them in seconds)

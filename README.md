@@ -249,9 +249,10 @@ tests/              parsing, splitting, model direction, gradient check, search
 data/raw/           the replay snapshot
 data/processed/     the clean match table and the revealed sets
 results/            evaluation output
+legacy/             the 2023 notebooks and the files they read and wrote
 ```
 
-The two notebooks are the original 2023 coursework (Insper, Machine Learning, Prof. Fabio Ayres). They're kept as they were for reference, with their saved outputs. `vgc/` replaces them, `data/output/matches.csv` is their lossy match table, and the TensorFlow and Jupyter setup they needed is no longer part of `requirements.txt`.
+The two notebooks in `legacy/` are the original 2023 coursework (Insper, Machine Learning, Prof. Fabio Ayres). They're kept as they were for reference, with their saved outputs. Their input and output files sit next to them in `legacy/data/`, so the notebooks' relative paths still point at the right files, and `legacy/data/output/matches.csv` is their lossy match table. `legacy/project_summary.pdf` is the hand-drawn design sketch for the 2023 judge and genetic search. `vgc/` replaces all of it, and the TensorFlow and Jupyter setup the notebooks needed is no longer part of `requirements.txt`.
 
 ## Contributors
 

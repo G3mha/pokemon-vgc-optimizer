@@ -11,7 +11,7 @@ import pandas as pd
 SNAPSHOT = Path("data/raw/regE_replays.jsonl.gz")
 MATCHES = Path("data/processed/matches.csv")
 SETS = Path("data/processed/sets.csv.gz")
-# Serebii's Paldea + Kitakami + HOME-transfer lists, scraped by 01_web_scraper.ipynb in late 2023.
+# Serebii's Paldea + Kitakami + HOME-transfer lists, scraped by legacy/01_web_scraper.ipynb in late 2023.
 # It predates Indigo Disk, so a few Pokémon Showdown allowed in December 2023 are missing from it.
 SPECIES_LIST = Path("data/output/pokemon_regE.txt")
 
