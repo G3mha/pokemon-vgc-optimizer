@@ -1,0 +1,54 @@
+import pandas as pd
+import pytest
+
+from vgc import data
+
+
+def test_species_keeps_hyphenated_names_and_forms():
+    assert data.species("Chi-Yu, L50") == "Chi-Yu"
+    assert data.species("Ogerpon-Hearthflame, L50, F") == "Ogerpon-Hearthflame"
+    assert data.species("Urshifu-*, L50, M") == "Urshifu"  # form hidden at team preview
+    assert data.species("Tatsugiri-Droopy, L50") == "Tatsugiri"  # cosmetic
+    assert data.species("Vivillon-Fancy, L50, M") == "Vivillon"
+    assert data.species("Rotom-Wash, L50") == "Rotom-Wash"
+
+
+def test_base_species_for_species_clause():
+    known = data.load_species_list()
+    assert data.base_species("Ogerpon-Hearthflame", known) == "Ogerpon"
+    assert data.base_species("Chi-Yu", known) == "Chi-Yu"
+    assert data.base_species("Kommo-o", known) == "Kommo-o"
+    assert data.base_species("Tauros-Paldea-Aqua", known) == "Tauros"
+    assert data.base_species("Perrserker", known) == "Perrserker"  # Showdown-legal, missing from the 2023 list
+
+
+def _record(rid, t, winner, p1, p2):
+    return {"id": rid, "uploadtime": t, "played_at": t, "rating": None, "elo": [None, None], "winner": winner,
+            "poke": [f"p1|{n}, L50" for n in p1] + [f"p2|{n}, L50" for n in p2]}
+
+
+def test_build_matches_dedupes_and_drops_unfinished():
+    a, b = list("ABCDEF"), list("GHIJKL")
+    recs = [
+        _record("gen9vgc2023regulatione-100", 1, 1, a, b),
+        _record("gen9vgc2023regulatione-100-abcdefpw", 1, 1, a, b),  # same battle, private copy
+        _record("gen9vgc2023regulatione-101", 1, 1, a[::-1], b),  # same start and teams, new id
+        _record("gen9vgc2023regulatione-102", 2, None, a, b),  # no result
+        _record("smogtours-gen9vgc2023regulatione-100", 3, 2, a, b),  # other server, same number
+    ]
+    df, dropped = data.build_matches(recs)
+    assert list(df.match_id) == ["gen9vgc2023regulatione-100", "smogtours-gen9vgc2023regulatione-100"]
+    assert dropped["no winner (tie or unfinished)"] == 1
+    assert dropped["same battle under another replay id"] == 1
+    assert dropped["identical start time and teams"] == 1
+
+
+@pytest.mark.parametrize("how", ["matchup", "time"])
+def test_split_never_shares_a_matchup(how, synthetic):
+    df, _, _ = synthetic(400)
+    mirrored = df.iloc[:50].copy()
+    mirrored[data.P1], mirrored[data.P2] = df.iloc[:50][data.P2].to_numpy(), df.iloc[:50][data.P1].to_numpy()
+    df = pd.concat([df, mirrored], ignore_index=True)
+    train, test = data.split(df, how)
+    assert len(train) and len(test)
+    assert not set(data.matchup_key(train)) & set(data.matchup_key(test))
