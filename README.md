@@ -146,7 +146,7 @@ Predicting the winner from team preview, with all the training data:
 
 Accuracy has a 95% interval of about ±2.2 points at this test size. To compare models fairly, `evaluate` also takes each model's per-match log loss minus the better baseline's and bootstraps whole matchups:
 
-- On the matchup split, `synergy` is the only model whose gain over the `winrate` baseline is clear of zero: 0.020, 95% interval 0.012 to 0.029. `bradley_terry` (0.001, -0.002 to 0.005) isn't, and `siamese` does slightly worse (-0.005, -0.010 to -0.000).
+- On the matchup split, `synergy` is the only model whose gain over the `winrate` baseline is clear of zero: 0.020, 95% interval 0.012 to 0.029. Over five random matchup splits (the last table in `results/evaluation.md`), its gain ranged from 0.012 to 0.024 and was clear of zero every time. `bradley_terry` (0.001, -0.002 to 0.005) isn't, and `siamese` does slightly worse (-0.005, -0.010 to -0.000).
 - On the time split nothing clearly beats the `popularity` baseline. `synergy` gains 0.008 (-0.003 to 0.019), and every other model's interval includes zero.
 
 Holding out accounts, at equal training size:
@@ -159,7 +159,7 @@ Holding out accounts, at equal training size:
 | synergy | 52.6% | 0.694 | 0.544 | 53.8% | 0.683 | 0.573 |
 | siamese | 52.0% | 0.692 | 0.527 | 53.5% | 0.689 | 0.547 |
 
-With 3,166 training matches, accounts the models never saw are harder to predict than matchups they never saw. On the control, `synergy`'s gain over `winrate` is clear of zero (0.006, 0.002 to 0.010). On held-out accounts it isn't (-0.002, -0.009 to 0.004), and no model gets past 52.7% accuracy. One random split could be luck, so `evaluate` repeats both with four more seeds (the last table in `results/evaluation.md`). Across the five, `synergy`'s gain on the control was positive every time and clear of zero twice. On held-out accounts it ranged from -0.012 to 0.000, and once it was clearly below zero. So some of `synergy`'s edge on the matchup split comes from accounts that also played in training, and the matchup numbers above overstate how well it predicts games between new players.
+With 3,166 training matches, accounts the models never saw are harder to predict than matchups they never saw. On the control, `synergy`'s gain over `winrate` is clear of zero (0.006, 0.002 to 0.010). On held-out accounts it isn't (-0.002, -0.009 to 0.004), and no model gets past 52.7% accuracy. One random split could be luck, so `evaluate` repeats both with four more seeds. Across the five, `synergy`'s gain on the control was positive every time and clear of zero twice. On held-out accounts it ranged from -0.012 to 0.000, and once it was clearly below zero. So some of `synergy`'s edge on the matchup split comes from accounts that also played in training, and the matchup numbers above overstate how well it predicts games between new players.
 
 So team preview carries a small signal about who wins, mostly through pairs of teammates. It needs thousands of matches to show up, it weakens when you predict later games, and on players the model hasn't seen it doesn't show up at all at this training size. The 2023 neural judge, once its label is fixed, does no better than adding up per-Pokémon weights.
 
