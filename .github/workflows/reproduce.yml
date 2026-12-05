@@ -25,4 +25,4 @@ jobs:
           python -m vgc train
           python -m vgc recommend
       - name: Nothing committed changed
-        run: git diff --stat --exit-code
+        run: git diff --exit-code -U0
