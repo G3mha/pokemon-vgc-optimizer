@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -21,10 +22,27 @@ def test_recommendations_rest_on_similar_teams(synthetic):
     df, names, _ = synthetic(1500)
     core = df.iloc[:40].copy()  # a team many players brought
     core[data.P1] = ["P1", "P2", "P3", "P4", "P5", "P6"]
+    core["p1_player"] = [f"fan{i}" for i in range(40)]
     df = pd.concat([df, core], ignore_index=True)
     vocab, model = pipeline.fit(df, "bradley_terry")
     rec = pipeline.Recommender(df, vocab, model, min_games=1, min_support=25)
     for team in rec.recommend(n=3):
-        assert team["similar_teams"] >= 25
+        assert team["similar_players"] >= 25
     with pytest.raises(ValueError, match="lower --min-support"):
         pipeline.Recommender(df, vocab, model, min_games=1, min_support=10_000).recommend()
+
+
+def test_one_player_replaying_a_team_counts_once(synthetic):
+    df, names, _ = synthetic(1500)
+    core = df.iloc[:40].copy()
+    core[data.P1] = ["P1", "P2", "P3", "P4", "P5", "P6"]
+    core["p1_player"] = "grinder"
+    df = pd.concat([df, core], ignore_index=True)
+    vocab, model = pipeline.fit(df, "bradley_terry")
+    rec = pipeline.Recommender(df, vocab, model, min_games=1)
+    six = ["P1", "P2", "P3", "P4", "P5", "P6"]
+    support = rec.support(vocab.encode(np.array([six])))[0]
+    names_, _, who = pipeline.appearances(df)
+    similar = np.isin(names_, six).sum(1) >= pipeline.SIMILAR
+    assert support == len(set(who[similar]))
+    assert similar.sum() - support >= 39  # the grinder's 40 copies count as one player

@@ -43,7 +43,7 @@ def cmd_evaluate(args):
     for how in ("matchup", "time"):
         info, scores, picks = pipeline.evaluate(df, how, seed=args.seed)
         report += [
-            f"\n## Split: {how}\n",
+            f"\n## Split: {info['split']}\n",
             f"{info['train_matches']} training matches, {info['test_matches']} test matches "
             f"({info['test_from']} to {info['test_to']}); p1 won {info['test_p1_win_rate']:.1%} of test matches. "
             "No matchup appears on both sides of the split.\n",
@@ -54,14 +54,14 @@ def cmd_evaluate(args):
             markdown(scores),
             "\n\n### Each model's top team, checked against held-out matches\n\n",
             f"Each model, trained on the training matches only, recommends one team (at least {pipeline.MIN_GAMES} "
-            f"appearances per Pokémon, at least {pipeline.MIN_SUPPORT} similar training teams). "
+            f"appearances per Pokémon, similar training teams from at least {pipeline.MIN_SUPPORT} players). "
             f"`held_out_similar_teams` counts test-set teams sharing at least {pipeline.SIMILAR} of its six Pokémon, "
-            "and `held_out_win_rate` is how often those teams won.\n\n",
+            "`held_out_players` how many players brought them, and `held_out_win_rate` how often they won.\n\n",
             markdown(picks),
             "\n",
         ]
         dump.append({**info, "scores": scores.to_dict("records"), "top_teams": picks.to_dict("records")})
-        print(f"\n[{how}] {info}\n{scores.to_string(index=False)}\n{picks.to_string(index=False)}")
+        print(f"\n[{info['split']}] {info}\n{scores.to_string(index=False)}\n{picks.to_string(index=False)}")
     (RESULTS / "evaluation.md").write_text("".join(report))
     (RESULTS / "evaluation.json").write_text(json.dumps(dump, indent=2, default=float))
     print(f"\nwrote {RESULTS / 'evaluation.md'}")
@@ -91,14 +91,18 @@ def cmd_recommend(args):
         for m in t["members"]:
             print(f"  {m['pokemon']:<22}{m['contribution'] * 100:>+10.1f} pts{m['teams']:>8}{m['win_rate']:>16.1%}")
         if t["similar_teams"]:
-            print(f"  {t['similar_teams']} teams in the data share {pipeline.SIMILAR}+ of these Pokémon; they won {t['similar_win_rate']:.1%}.")
+            print(
+                f"  {t['similar_teams']} teams from {t['similar_players']} players in the data share "
+                f"{pipeline.SIMILAR}+ of these Pokémon; they won {t['similar_win_rate']:.1%}."
+            )
         else:
             print(f"  No team in the data shares {pipeline.SIMILAR}+ of these Pokémon, so nothing backs this team directly.")
     print(
         "\nEstimated win rate vs the field: the model's average predicted chance of beating each team brought "
         "in the dataset, from team preview alone (no moves, items, abilities or stat spreads).\n"
         "Contribution: how many points that estimate drops if the slot is left blank (the model's value for an "
-        "unseen Pokémon).\nTeams / their win rate: how many teams in the data included that Pokémon and how often they won."
+        "unseen Pokémon).\nTeams / their win rate: how many teams in the data included that Pokémon and how often they won.\n"
+        "Similar teams: teams in the data sharing 4+ of the six, the players who brought them, and how often they won."
     )
 
 
@@ -119,7 +123,7 @@ def main(argv=None):
     r.add_argument("--teams", type=int, default=3, help="how many teams to show")
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--min-games", type=int, default=pipeline.MIN_GAMES, help="appearances a Pokémon needs to be picked unprompted")
-    r.add_argument("--min-support", type=int, default=pipeline.MIN_SUPPORT, help=f"similar teams ({pipeline.SIMILAR}+ shared) a team needs in the data")
+    r.add_argument("--min-support", type=int, default=pipeline.MIN_SUPPORT, help=f"players whose similar teams ({pipeline.SIMILAR}+ shared) a team needs in the data")
     args = ap.parse_args(argv)
     globals()[f"cmd_{args.cmd}"](args)
 

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+from scipy import sparse
 from scipy.special import expit
 from sklearn.metrics import roc_auc_score
 
@@ -12,22 +13,29 @@ from .models import MODELS, fit, labels, onehot
 from .search import TEAM_SIZE, search
 
 MIN_GAMES = 100  # team appearances a Pokémon needs before the search may pick it unprompted
-MIN_SUPPORT = 30  # similar teams in the data a recommendation needs, so its score rests on real games
+MIN_SUPPORT = 10  # distinct players whose similar teams a recommendation needs, so its score rests on real games
 SIMILAR = 4  # "similar team" = shares at least this many of the six
 BASELINES = ("popularity", "winrate")
 
 
 def appearances(df):
-    """Every team brought to a match (two per match) and whether it won."""
+    """Every team brought to a match (two per match), whether it won, and who brought it."""
     A, B = data.teams(df)
     won = df["winner"].to_numpy() == 1
-    return np.concatenate([A, B]), np.concatenate([won, ~won])
+    return np.concatenate([A, B]), np.concatenate([won, ~won]), np.concatenate(data.players(df))
+
+
+def similar_players(similar, players):
+    """Distinct players among the appearances flagged in `similar` (a boolean array or sparse columns)."""
+    codes, uniq = pd.factorize(players)
+    by_player = sparse.csr_matrix((np.ones(len(codes)), (codes, np.arange(len(codes)))), shape=(len(uniq), len(codes)))
+    return np.asarray(((by_player @ sparse.csr_matrix(similar, dtype=float)) > 0).sum(0)).ravel()
 
 
 class Recommender:
     def __init__(self, df, vocab, model, min_games=MIN_GAMES, min_support=MIN_SUPPORT):
         self.vocab, self.model, self.min_support = vocab, model, min_support
-        names, self.won = appearances(df)
+        names, self.won, self.players = appearances(df)
         self.field = vocab.encode(names)
         self.field_strength = model.strength(self.field)
         V = len(vocab.names)
@@ -67,8 +75,8 @@ class Recommender:
         teams = [t for t in sorted(scores, key=scores.get, reverse=True)[:n] if np.isfinite(scores[t])]
         if not teams:
             raise ValueError(
-                f"No team found with {self.min_support}+ similar teams in the data under these constraints; "
-                "lower --min-support to search further from what people played."
+                f"No team found with similar teams from {self.min_support}+ players in the data under these "
+                "constraints; lower --min-support to search further from what people played."
             )
         for t in teams:
             self.check(t, set(pool), set(locked), excluded)
@@ -82,9 +90,12 @@ class Recommender:
         assert not {self.base[i] for i in team} & data.BANNED, team
 
     def support(self, T):
-        """How many teams in the data share at least SIMILAR Pokémon with each team in T."""
+        """How many distinct players brought a team sharing at least SIMILAR Pokémon with each team in T.
+
+        Counting players, not appearances, stops one player replaying one team from vouching for it alone.
+        """
         overlap = self.field_onehot @ onehot(np.asarray(T), len(self.vocab.names)).T
-        return np.asarray((overlap >= SIMILAR).sum(0)).ravel()
+        return similar_players(overlap >= SIMILAR, self.players)
 
     def win_rate(self, T):
         """Estimated win rate vs the field: mean predicted chance of beating every team appearance."""
@@ -95,7 +106,7 @@ class Recommender:
         blanks = np.repeat(T, TEAM_SIZE, 0)
         blanks[np.arange(TEAM_SIZE), np.arange(TEAM_SIZE)] = 0  # slot k left blank (the unseen id)
         rates = self.win_rate(np.vstack([T, blanks]))
-        similar = np.isin(self.field, team).sum(1) >= SIMILAR  # same count as support(), plus who won
+        similar = np.isin(self.field, team).sum(1) >= SIMILAR
         return {
             "team": [self.vocab.names[i] for i in team],
             "win_rate_vs_field": float(rates[0]),
@@ -109,6 +120,7 @@ class Recommender:
                 for k, i in enumerate(team)
             ],
             "similar_teams": int(similar.sum()),
+            "similar_players": int(similar_players(similar[:, None], self.players)[0]),
             "similar_win_rate": float(self.won[similar].mean()) if similar.any() else None,
         }
 
@@ -127,7 +139,7 @@ def evaluate(df, how, seed=0):
     groups = data.matchup_key(test).to_numpy()
     assert not set(data.matchup_key(train)) & set(groups), "matchup leaked across split"
     y = labels(test)
-    test_teams, test_won = appearances(test)
+    test_teams, test_won, test_players = appearances(test)
     probs, picks = {"coin flip": np.full(len(y), 0.5)}, []
     for name in MODELS:
         vocab, model = fit(train, name)
@@ -141,7 +153,9 @@ def evaluate(df, how, seed=0):
             "team": ", ".join(best["team"]),
             "predicted_win_rate": best["win_rate_vs_field"],
             "similar_in_training": best["similar_teams"],
+            "training_players": best["similar_players"],
             "held_out_similar_teams": int(similar.sum()),
+            "held_out_players": int(similar_players(similar[:, None], test_players)[0]),
             "held_out_win_rate": rate,
             "held_out_95ci": 1.96 * np.sqrt(rate * (1 - rate) / similar.sum()) if similar.any() else np.nan,
         })
