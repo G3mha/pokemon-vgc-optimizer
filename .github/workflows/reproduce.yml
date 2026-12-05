@@ -1,0 +1,28 @@
+# A fresh checkout must rebuild every committed table and result from the replay snapshot, byte for byte.
+name: reproduce
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install -r requirements.txt ruff==0.17.6
+      - run: ruff check vgc tests
+      - run: python -m pytest -q
+      - name: Rebuild from the snapshot
+        run: |
+          python -m vgc prepare
+          python -m vgc evaluate
+          python -m vgc train
+          python -m vgc recommend
+      - name: Nothing committed changed
+        run: git diff --stat --exit-code
