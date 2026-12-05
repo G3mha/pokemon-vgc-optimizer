@@ -152,7 +152,11 @@ def evaluate(df, how, seed=0, max_train=None):
         vocab, model = fit(train, name)
         A, B = (vocab.encode(t) for t in data.teams(test))
         probs[name] = model.prob(A, B)
-        best = Recommender(train, vocab, model).recommend(n=1, seed=seed)[0]
+        try:
+            best = Recommender(train, vocab, model).recommend(n=1, seed=seed)[0]
+        except ValueError as e:  # a small dataset (say, prepare --min-elo) can leave no team that meets the rules
+            picks.append({"model": name, "team": f"none: {e}"})
+            continue
         similar = np.isin(test_teams, best["team"]).sum(1) >= SIMILAR
         rate = test_won[similar].mean() if similar.any() else np.nan
         picks.append({

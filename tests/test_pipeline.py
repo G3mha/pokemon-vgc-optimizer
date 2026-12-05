@@ -46,3 +46,10 @@ def test_one_player_replaying_a_team_counts_once(synthetic):
     similar = np.isin(names_, six).sum(1) >= pipeline.SIMILAR
     assert support == len(set(who[similar]))
     assert similar.sum() - support >= 39  # the grinder's 40 copies count as one player
+
+
+def test_evaluate_reports_when_no_team_meets_the_rules(synthetic):
+    df, _, _ = synthetic(200)  # too few games for six species to reach MIN_GAMES
+    info, scores, picks = pipeline.evaluate(df, "matchup")
+    assert len(scores) == 6 and scores.log_loss.notna().all()
+    assert picks.team.str.startswith("none:").all()
