@@ -113,19 +113,24 @@ Each model, trained on the training matches only, recommends one team (at least 
 | synergy | Farigiraf, Iron Hands, Ogerpon-Cornerstone, Tornadus, Ursaluna-Bloodmoon, Urshifu | 0.684 | 24 | 16 | 20 | 14 | 0.450 | 0.218 |
 | siamese | Chi-Yu, Chien-Pao, Farigiraf, Heatran, Rillaboom, Tyranitar | 0.580 | 38 | 18 | 23 | 11 | 0.565 | 0.203 |
 
-## Player split vs its control, over 5 seeds
+## Every random split again, over 5 seeds
 
-One player split is one random draw of accounts. Each row below is a fresh split: `player` holds out accounts, and `control` is a matchup split with training cut to the same size. Each model column is its log-loss gain over that split's better baseline, with the 95% bootstrap interval.
+Each split above is one random draw of matchups or accounts. Each row below is a fresh split: `matchup` is the full matchup split, `player` holds out accounts, and `control` is a matchup split with training cut to the player split's size. Each model column is its log-loss gain over that split's better baseline, with the 95% bootstrap interval. The time split has no random draw, so it isn't repeated.
 
 | seed | split | train_matches | test_matches | baseline | bradley_terry | siamese | synergy |
 |---|---|---|---|---|---|---|---|
 | 0 | control | 3166 | 2005 | winrate | +0.001 (-0.002 to +0.003) | -0.000 (-0.003 to +0.003) | +0.006 (+0.002 to +0.010) |
+| 0 | matchup | 8021 | 2005 | winrate | +0.001 (-0.002 to +0.005) | -0.005 (-0.010 to -0.000) | +0.020 (+0.012 to +0.029) |
 | 0 | player | 3166 | 1928 | winrate | -0.001 (-0.004 to +0.002) | -0.000 (-0.003 to +0.003) | -0.002 (-0.009 to +0.004) |
 | 1 | control | 3128 | 2038 | popularity | -0.000 (-0.005 to +0.004) | -0.007 (-0.016 to +0.002) | +0.001 (-0.008 to +0.011) |
+| 1 | matchup | 7988 | 2038 | winrate | +0.000 (-0.003 to +0.003) | -0.003 (-0.006 to +0.001) | +0.012 (+0.003 to +0.020) |
 | 1 | player | 3128 | 1946 | popularity | -0.004 (-0.011 to +0.003) | -0.008 (-0.018 to +0.001) | -0.008 (-0.018 to +0.001) |
 | 2 | control | 3093 | 2036 | winrate | +0.003 (-0.000 to +0.006) | +0.002 (-0.001 to +0.006) | +0.010 (+0.004 to +0.017) |
+| 2 | matchup | 7990 | 2036 | winrate | +0.004 (+0.001 to +0.007) | +0.001 (-0.003 to +0.005) | +0.024 (+0.016 to +0.032) |
 | 2 | player | 3093 | 2029 | popularity | -0.000 (-0.004 to +0.003) | -0.000 (-0.003 to +0.002) | +0.000 (-0.009 to +0.008) |
 | 3 | control | 3014 | 2069 | winrate | -0.001 (-0.003 to +0.001) | -0.003 (-0.007 to +0.001) | +0.003 (-0.000 to +0.006) |
+| 3 | matchup | 7957 | 2069 | winrate | -0.000 (-0.002 to +0.002) | +0.006 (-0.004 to +0.015) | +0.019 (+0.011 to +0.027) |
 | 3 | player | 3014 | 2044 | popularity | -0.003 (-0.010 to +0.005) | -0.009 (-0.017 to +0.001) | -0.012 (-0.021 to -0.002) |
 | 4 | control | 3044 | 2003 | winrate | -0.000 (-0.002 to +0.002) | +0.001 (-0.002 to +0.003) | +0.004 (-0.000 to +0.008) |
+| 4 | matchup | 8023 | 2003 | winrate | +0.001 (-0.002 to +0.005) | -0.005 (-0.011 to +0.000) | +0.014 (+0.006 to +0.023) |
 | 4 | player | 3044 | 2011 | winrate | +0.002 (-0.001 to +0.004) | -0.000 (-0.003 to +0.003) | -0.001 (-0.008 to +0.005) |

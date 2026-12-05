@@ -516,6 +516,42 @@
   "seed_check": [
     {
       "seed": 0,
+      "split": "matchup",
+      "train_matches": 8021,
+      "test_matches": 2005,
+      "baseline": "winrate",
+      "model": "bradley_terry",
+      "gain": 0.0013423942699223742,
+      "gain_95ci_low": -0.0017365815147080748,
+      "gain_95ci_high": 0.004581744651071852,
+      "accuracy": 0.5576059850374064
+    },
+    {
+      "seed": 0,
+      "split": "matchup",
+      "train_matches": 8021,
+      "test_matches": 2005,
+      "baseline": "winrate",
+      "model": "synergy",
+      "gain": 0.02047847024357106,
+      "gain_95ci_low": 0.011845662135397074,
+      "gain_95ci_high": 0.02890715039909503,
+      "accuracy": 0.5815461346633416
+    },
+    {
+      "seed": 0,
+      "split": "matchup",
+      "train_matches": 8021,
+      "test_matches": 2005,
+      "baseline": "winrate",
+      "model": "siamese",
+      "gain": -0.005009807593297482,
+      "gain_95ci_low": -0.00952843692590156,
+      "gain_95ci_high": -0.00036497197675101927,
+      "accuracy": 0.5471321695760598
+    },
+    {
+      "seed": 0,
       "split": "player",
       "train_matches": 3166,
       "test_matches": 1928,
@@ -585,6 +621,42 @@
       "gain_95ci_low": -0.0027206597624129273,
       "gain_95ci_high": 0.0025700324660757282,
       "accuracy": 0.5351620947630923
+    },
+    {
+      "seed": 1,
+      "split": "matchup",
+      "train_matches": 7988,
+      "test_matches": 2038,
+      "baseline": "winrate",
+      "model": "bradley_terry",
+      "gain": 0.00028287356788512207,
+      "gain_95ci_low": -0.0025796608401187446,
+      "gain_95ci_high": 0.003188660115556119,
+      "accuracy": 0.5515210991167812
+    },
+    {
+      "seed": 1,
+      "split": "matchup",
+      "train_matches": 7988,
+      "test_matches": 2038,
+      "baseline": "winrate",
+      "model": "synergy",
+      "gain": 0.011585871369930962,
+      "gain_95ci_low": 0.003053700945327573,
+      "gain_95ci_high": 0.020173853862550287,
+      "accuracy": 0.5613346418056918
+    },
+    {
+      "seed": 1,
+      "split": "matchup",
+      "train_matches": 7988,
+      "test_matches": 2038,
+      "baseline": "winrate",
+      "model": "siamese",
+      "gain": -0.002554013628881785,
+      "gain_95ci_low": -0.005762100676084927,
+      "gain_95ci_high": 0.0006495311750013746,
+      "accuracy": 0.5436702649656526
     },
     {
       "seed": 1,
@@ -660,6 +732,42 @@
     },
     {
       "seed": 2,
+      "split": "matchup",
+      "train_matches": 7990,
+      "test_matches": 2036,
+      "baseline": "winrate",
+      "model": "bradley_terry",
+      "gain": 0.004218669127646626,
+      "gain_95ci_low": 0.0011256477320694624,
+      "gain_95ci_high": 0.00734177373005048,
+      "accuracy": 0.5613948919449901
+    },
+    {
+      "seed": 2,
+      "split": "matchup",
+      "train_matches": 7990,
+      "test_matches": 2036,
+      "baseline": "winrate",
+      "model": "synergy",
+      "gain": 0.023567064466121446,
+      "gain_95ci_low": 0.015867911768476604,
+      "gain_95ci_high": 0.03158276459327748,
+      "accuracy": 0.5943025540275049
+    },
+    {
+      "seed": 2,
+      "split": "matchup",
+      "train_matches": 7990,
+      "test_matches": 2036,
+      "baseline": "winrate",
+      "model": "siamese",
+      "gain": 0.0011782252243951513,
+      "gain_95ci_low": -0.0027500987907261637,
+      "gain_95ci_high": 0.00547156399481425,
+      "accuracy": 0.5515717092337917
+    },
+    {
+      "seed": 2,
       "split": "player",
       "train_matches": 3093,
       "test_matches": 2029,
@@ -732,6 +840,42 @@
     },
     {
       "seed": 3,
+      "split": "matchup",
+      "train_matches": 7957,
+      "test_matches": 2069,
+      "baseline": "winrate",
+      "model": "bradley_terry",
+      "gain": -6.465997628315763e-05,
+      "gain_95ci_low": -0.0024686639936040444,
+      "gain_95ci_high": 0.002441820550697151,
+      "accuracy": 0.5572740454325761
+    },
+    {
+      "seed": 3,
+      "split": "matchup",
+      "train_matches": 7957,
+      "test_matches": 2069,
+      "baseline": "winrate",
+      "model": "synergy",
+      "gain": 0.018649836454293148,
+      "gain_95ci_low": 0.010694777693896066,
+      "gain_95ci_high": 0.026573603834547946,
+      "accuracy": 0.5814403093281779
+    },
+    {
+      "seed": 3,
+      "split": "matchup",
+      "train_matches": 7957,
+      "test_matches": 2069,
+      "baseline": "winrate",
+      "model": "siamese",
+      "gain": 0.00560443271480046,
+      "gain_95ci_low": -0.003763523210794393,
+      "gain_95ci_high": 0.01477418147164695,
+      "accuracy": 0.5737071048815853
+    },
+    {
+      "seed": 3,
       "split": "player",
       "train_matches": 3014,
       "test_matches": 2044,
@@ -801,6 +945,42 @@
       "gain_95ci_low": -0.007359097834696031,
       "gain_95ci_high": 0.0009103080227049461,
       "accuracy": 0.5350410826486225
+    },
+    {
+      "seed": 4,
+      "split": "matchup",
+      "train_matches": 8023,
+      "test_matches": 2003,
+      "baseline": "winrate",
+      "model": "bradley_terry",
+      "gain": 0.0014402655638402267,
+      "gain_95ci_low": -0.0015631833500572422,
+      "gain_95ci_high": 0.0045575918090249015,
+      "accuracy": 0.5611582626060909
+    },
+    {
+      "seed": 4,
+      "split": "matchup",
+      "train_matches": 8023,
+      "test_matches": 2003,
+      "baseline": "winrate",
+      "model": "synergy",
+      "gain": 0.014344493591010758,
+      "gain_95ci_low": 0.005582827075195077,
+      "gain_95ci_high": 0.023228411009022825,
+      "accuracy": 0.5866200698951572
+    },
+    {
+      "seed": 4,
+      "split": "matchup",
+      "train_matches": 8023,
+      "test_matches": 2003,
+      "baseline": "winrate",
+      "model": "siamese",
+      "gain": -0.005384374414795554,
+      "gain_95ci_low": -0.011153838002738191,
+      "gain_95ci_high": 0.00024029882506605547,
+      "accuracy": 0.5586620069895157
     },
     {
       "seed": 4,
