@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -43,7 +44,7 @@ def test_build_matches_dedupes_and_drops_unfinished():
     assert dropped["identical start time and teams"] == 1
 
 
-@pytest.mark.parametrize("how", ["matchup", "time"])
+@pytest.mark.parametrize("how", ["matchup", "time", "player"])
 def test_split_never_shares_a_matchup(how, synthetic):
     df, _, _ = synthetic(400)
     mirrored = df.iloc[:50].copy()
@@ -52,3 +53,19 @@ def test_split_never_shares_a_matchup(how, synthetic):
     train, test = data.split(df, how)
     assert len(train) and len(test)
     assert not set(data.matchup_key(train)) & set(data.matchup_key(test))
+
+
+def test_player_split_never_shares_a_player(synthetic):
+    df, _, _ = synthetic(2000)
+    df.loc[:9, "p1_player"] = None  # unknown players stay apart from everyone
+    train, test = data.split(df, "player")
+    assert len(train) > 500 and len(test) > 100
+    seen = set(np.concatenate(data.players(train)))
+    assert not seen & set(np.concatenate(data.players(test)))
+
+
+def test_build_matches_keeps_player_hashes():
+    rec = _record("gen9vgc2023regulatione-7", 1, 2, list("ABCDEF"), list("GHIJKL"))
+    rec["players"] = ["aaa", "bbb"]
+    df, _ = data.build_matches([rec])
+    assert (df.p1_player[0], df.p2_player[0], df.winner[0]) == ("aaa", "bbb", 2)

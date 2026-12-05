@@ -99,6 +99,8 @@ def build_matches(records):
             "match_id": r["id"],
             "battle": battle_key(r["id"]),
             "played_at": pd.Timestamp(played, unit="s", tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "p1_player": (r.get("players") or [None, None])[0],
+            "p2_player": (r.get("players") or [None, None])[1],
             "p1_elo": r["elo"][0],
             "p2_elo": r["elo"][1],
             "winner": r["winner"],
@@ -126,6 +128,13 @@ def teams(df):
     return df[P1].to_numpy(), df[P2].to_numpy()
 
 
+def players(df):
+    """Each side's player hash. A missing one becomes a placeholder unique to that match and side."""
+    return tuple(
+        df[f"{side}_player"].fillna("?" + df["match_id"] + "-" + side).to_numpy() for side in ("p1", "p2")
+    )
+
+
 def matchup_key(df):
     """Same two teams = same matchup, whichever side each was on."""
     a = df[P1].agg(",".join, axis=1)
@@ -138,8 +147,18 @@ def split(df, how="matchup", test_size=0.2, seed=0):
 
     how="matchup": random matchups go to test.
     how="time": the most recent matchups (by their first game) go to test.
+    how="player": a random sqrt(test_size) of players are held out. Test = matches between two held-out
+        players, train = matches with neither; matches between the groups are dropped, and so are test
+        matches whose matchup also appears in train. No player and no matchup is on both sides.
     """
     key = matchup_key(df)
+    if how == "player":
+        p1, p2 = players(df)
+        everyone = np.unique(np.concatenate([p1, p2]))
+        held = np.random.default_rng(seed).permutation(everyone)[: round(len(everyone) * test_size**0.5)]
+        a, b = np.isin(p1, held), np.isin(p2, held)
+        test = a & b & ~key.isin(set(key[~a & ~b])).to_numpy()
+        return df[~a & ~b].reset_index(drop=True), df[test].reset_index(drop=True)
     if how == "time":
         first = df.groupby(key)["played_at"].transform("min")
         test = first > first.quantile(1 - test_size)
