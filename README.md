@@ -1,4 +1,4 @@
-# Pokémon VGC Team Builder
+# Pokémon VGC Optimizer
 
 ![Hero](./img/hero.jpg)
 
@@ -13,8 +13,8 @@ New to VGC? Start with the [basics guide](./docs/vgc-basics.md).
 You need Python 3.12 or newer.
 
 ```bash
-git clone https://github.com/G3mha/Pokemon-VGC-Team-Builder.git
-cd Pokemon-VGC-Team-Builder
+git clone https://github.com/G3mha/pokemon-vgc-optimizer.git
+cd pokemon-vgc-optimizer
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
