@@ -64,11 +64,14 @@ def test_player_split_never_shares_a_player(synthetic):
     assert not seen & set(np.concatenate(data.players(test)))
 
 
-def test_build_matches_keeps_player_hashes():
+def test_build_matches_keeps_players_and_flags_unusual_games():
     rec = _record("gen9vgc2023regulatione-7", 1, 2, list("ABCDEF"), list("GHIJKL"))
-    rec["players"] = ["aaa", "bbb"]
+    rec.update(players=["aaa", "bbb"], turns=0, lost_by=["forfeit", None],
+               rules=[*data.STANDARD_RULES, "Protean Palace Mod: Every Pokémon innately has Protean."])
     df, _ = data.build_matches([rec])
     assert (df.p1_player[0], df.p2_player[0], df.winner[0]) == ("aaa", "bbb", 2)
+    assert (df.turns[0], df.ended_by[0]) == (0, "forfeit")
+    assert df.custom_rules[0] == "Protean Palace Mod: Every Pokémon innately has Protean."
 
 
 def test_min_elo_keeps_only_games_where_both_players_qualify():

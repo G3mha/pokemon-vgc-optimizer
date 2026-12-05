@@ -34,6 +34,9 @@ def cmd_prepare(args):
         print(f"  dropped {n}: {reason}")
     if off_list:
         print(f"  allowed by Showdown but missing from {data.SPECIES_LIST.name}: {', '.join(off_list)}")
+    print(f"  kept but flagged: {(df.custom_rules != '').sum()} played with custom rules, "
+          f"{(df.turns == 0).sum()} ended at team preview, {(df.ended_by == 'forfeit').sum()} forfeits, "
+          f"{(df.ended_by == 'timer').sum()} timer losses")
 
 
 def cmd_evaluate(args):

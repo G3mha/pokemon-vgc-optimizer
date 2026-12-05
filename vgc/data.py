@@ -14,6 +14,7 @@ MATCHES = Path("data/processed/matches.csv")
 # It predates Indigo Disk, so a few Pokémon Showdown allowed in December 2023 are missing from it.
 SPECIES_LIST = Path("data/output/pokemon_regE.txt")
 
+STANDARD_RULES = {"Species Clause: Limit one of each Pokémon", "Item Clause: Limit one of each item"}
 P1 = [f"p1_{i}" for i in range(1, 7)]
 P2 = [f"p2_{i}" for i in range(1, 7)]
 
@@ -108,6 +109,9 @@ def build_matches(records, min_elo=None):
             "p1_elo": r["elo"][0],
             "p2_elo": r["elo"][1],
             "winner": r["winner"],
+            "turns": r.get("turns"),
+            "ended_by": (r.get("lost_by") or [None, None])[2 - r["winner"]],  # how the loser's side ended it
+            "custom_rules": "; ".join(x for x in r.get("rules", []) if x not in STANDARD_RULES),
             **dict(zip(P1, sorted(teams["p1"]), strict=True)),
             **dict(zip(P2, sorted(teams["p2"]), strict=True)),
         })
@@ -118,7 +122,8 @@ def build_matches(records, min_elo=None):
     before = len(df)
     df = df.drop_duplicates(["played_at", *P1, *P2])
     dropped["identical start time and teams"] += before - len(df)
-    df[["p1_elo", "p2_elo"]] = df[["p1_elo", "p2_elo"]].astype("Int64")
+    df[["p1_elo", "p2_elo", "turns"]] = df[["p1_elo", "p2_elo", "turns"]].astype("Int64")
+    df["ended_by"] = df["ended_by"].fillna("")
     if min_elo is not None:
         unrated = (df.p1_elo.isna() | df.p2_elo.isna()).to_numpy()
         low = ~unrated & (df[["p1_elo", "p2_elo"]].fillna(0) < min_elo).any(axis=1).to_numpy()
@@ -130,7 +135,8 @@ def build_matches(records, min_elo=None):
 
 def load_matches(path=MATCHES):
     df = pd.read_csv(path, parse_dates=["played_at"])
-    df[["p1_elo", "p2_elo"]] = df[["p1_elo", "p2_elo"]].astype("Int64")
+    df[["p1_elo", "p2_elo", "turns"]] = df[["p1_elo", "p2_elo", "turns"]].astype("Int64")
+    df[["ended_by", "custom_rules"]] = df[["ended_by", "custom_rules"]].fillna("")
     return df
 
 
