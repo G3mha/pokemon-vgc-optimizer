@@ -22,7 +22,7 @@ python -m vgc prepare     # replay snapshot -> data/processed/matches.csv
 python -m vgc evaluate    # train every model on held-out splits -> results/evaluation.md
 python -m vgc train       # fit the default model on every match -> models/
 python -m vgc recommend   # search for teams
-python -m pytest          # 19 tests
+python -m pytest          # 21 tests
 ```
 
 None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below.
@@ -60,6 +60,8 @@ What `prepare` does on the way:
 - Stops if a team contains a Pokémon banned in Regulation E (restricted legendaries and mythicals).
 
 That leaves 10,109 matches with 517 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07. 9,935 of them (98%) are from December 2023, because Showdown's search now returns few older replays. So this is the end of Regulation E's run, after Indigo Disk came out, and not the whole format. The matches come from 7,073 accounts. Half played once, and the busiest 10% brought 40% of all teams.
+
+To study stronger players only, `python -m vgc prepare --min-elo 1300` keeps rated games where both players started at 1,300 or higher. Unrated games are dropped too, since there's no rating to check. It rewrites `data/processed/matches.csv`, so `evaluate`, `train` and `recommend` all use the filtered set until you run plain `prepare` again. At 1,300 it keeps 1,929 matches, dropping 3,107 unrated games and 5,073 with a player below 1,300. On those, `synergy`'s gain over the best baseline is clear of zero only on the time split (0.021, 95% interval 0.005 to 0.037), and on the matchup, player and size-matched splits it isn't. At 1,600 only 89 matches remain, too few for any team to meet the recommendation rules, and `evaluate` reports that in place of a team.
 
 `data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii. It's used to group forms for the Species Clause. It predates Indigo Disk, so 12 species Showdown allowed by December (Incineroar, Walking Wake, Comfey, Kingdra, the Sinnoh starters and Perrserker) aren't on it. `prepare` lists them.
 
