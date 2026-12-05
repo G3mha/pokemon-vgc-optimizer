@@ -6,7 +6,7 @@ from vgc import data, pipeline
 
 
 def test_recommender_rejects_bad_requests(synthetic):
-    df, names, _ = synthetic(1500)
+    df, _, _ = synthetic(1500)
     vocab, model = pipeline.fit(df, "bradley_terry")
     rec = pipeline.Recommender(df, vocab, model, min_games=1, min_support=0)
     with pytest.raises(ValueError, match="Did you mean P1"):
@@ -19,7 +19,7 @@ def test_recommender_rejects_bad_requests(synthetic):
 
 
 def test_recommendations_rest_on_similar_teams(synthetic):
-    df, names, _ = synthetic(1500)
+    df, _, _ = synthetic(1500)
     core = df.iloc[:40].copy()  # a team many players brought
     core[data.P1] = ["P1", "P2", "P3", "P4", "P5", "P6"]
     core["p1_player"] = [f"fan{i}" for i in range(40)]
@@ -33,7 +33,7 @@ def test_recommendations_rest_on_similar_teams(synthetic):
 
 
 def test_one_player_replaying_a_team_counts_once(synthetic):
-    df, names, _ = synthetic(1500)
+    df, _, _ = synthetic(1500)
     core = df.iloc[:40].copy()
     core[data.P1] = ["P1", "P2", "P3", "P4", "P5", "P6"]
     core["p1_player"] = "grinder"
@@ -50,7 +50,7 @@ def test_one_player_replaying_a_team_counts_once(synthetic):
 
 def test_evaluate_reports_when_no_team_meets_the_rules(synthetic):
     df, _, _ = synthetic(200)  # too few games for six species to reach MIN_GAMES
-    info, scores, picks = pipeline.evaluate(df, "matchup")
+    _, scores, picks = pipeline.evaluate(df, "matchup")
     assert len(scores) == 6 and scores.log_loss.notna().all()
     assert picks.team.str.startswith("none:").all()
 

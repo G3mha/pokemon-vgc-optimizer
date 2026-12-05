@@ -9,7 +9,7 @@ from vgc.models import MODELS, Siamese, fit
 @pytest.mark.parametrize("name", MODELS)
 def test_higher_strength_means_more_wins(name, synthetic):
     """The 2023 notebook scored losing teams higher. Every model must rank the winning Pokémon first."""
-    df, names, _ = synthetic()
+    df, _, _ = synthetic()
     vocab, model = fit(df, name)
     with_p0 = vocab.encode(np.array([["P0", "P1", "P2", "P3", "P4", "P5"]]))
     without = vocab.encode(np.array([["P6", "P1", "P2", "P3", "P4", "P5"]]))

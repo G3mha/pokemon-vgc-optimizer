@@ -60,15 +60,20 @@ def cmd_evaluate(args):
             "No matchup appears on both sides of the split"
             + (", and no player does either.\n" if how == "player" else ".\n"),
             "\n### Predicting the winner from team preview\n\n",
-            f"The gain columns compare each model's per-match log loss with the better baseline on this split "
-            f"(`{info['best_baseline']}`). Positive means fewer bits lost. The 95% interval comes from 2,000 "
-            "bootstrap resamples of whole matchups.\n\n",
+            (
+                f"The gain columns compare each model's per-match log loss with the better baseline on this split "
+                f"(`{info['best_baseline']}`). Positive means fewer bits lost. The 95% interval comes from 2,000 "
+                "bootstrap resamples of whole matchups.\n\n"
+            ),
             markdown(scores),
             "\n\n### Each model's top team, checked against held-out matches\n\n",
-            f"Each model, trained on the training matches only, recommends one team (at least {pipeline.MIN_GAMES} "
-            f"appearances per Pokémon, similar training teams from at least {pipeline.MIN_SUPPORT} players). "
-            f"`held_out_similar_teams` counts test-set teams sharing at least {pipeline.SIMILAR} of its six Pokémon, "
-            "`held_out_players` how many players brought them, and `held_out_win_rate` how often they won.\n\n",
+            (
+                f"Each model, trained on the training matches only, recommends one team (at least "
+                f"{pipeline.MIN_GAMES} appearances per Pokémon, similar training teams from at least "
+                f"{pipeline.MIN_SUPPORT} players). `held_out_similar_teams` counts test-set teams sharing at least "
+                f"{pipeline.SIMILAR} of its six Pokémon, `held_out_players` how many players brought them, and "
+                "`held_out_win_rate` how often they won.\n\n"
+            ),
             markdown(picks),
             "\n",
         ]

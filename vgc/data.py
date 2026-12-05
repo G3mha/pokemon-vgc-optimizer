@@ -47,7 +47,7 @@ def species(preview_text):
     Team preview hides some forms behind '-*'; those fall back to the base species.
     """
     name = preview_text.split(", ")[0]
-    name = name[:-2] if name.endswith("-*") else name
+    name = name.removesuffix("-*")
     if name.startswith(COLOUR_PATTERNS):
         name = name.split("-")[0]
     return COSMETIC.get(name, name)
