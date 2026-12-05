@@ -133,11 +133,18 @@ def grouped_bootstrap(values, groups, n=2000, seed=0):
     return np.percentile(sums[picks].sum(1) / counts[picks].sum(1), [2.5, 97.5])
 
 
-def evaluate(df, how, seed=0):
-    """Train every model on the same matchup-disjoint split and score it on the held-out matches."""
+def evaluate(df, how, seed=0, max_train=None):
+    """Train every model on the same matchup-disjoint split and score it on the held-out matches.
+
+    max_train: keep only this many random training matches, to compare splits at equal training size.
+    """
     train, test = data.split(df, how, seed=seed)
+    if max_train:
+        train = train.sample(n=max_train, random_state=seed).reset_index(drop=True)
     groups = data.matchup_key(test).to_numpy()
     assert not set(data.matchup_key(train)) & set(groups), "matchup leaked across split"
+    if how == "player":
+        assert not set(np.concatenate(data.players(train))) & set(np.concatenate(data.players(test))), "player leaked"
     y = labels(test)
     test_teams, test_won, test_players = appearances(test)
     probs, picks = {"coin flip": np.full(len(y), 0.5)}, []
@@ -177,7 +184,7 @@ def evaluate(df, how, seed=0):
             "gain_95ci_high": hi,
         })
     info = {
-        "split": how,
+        "split": how + (f" (training cut to {max_train})" if max_train else ""),
         "train_matches": len(train),
         "test_matches": len(test),
         "test_from": str(test.played_at.min().date()),
