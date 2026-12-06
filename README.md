@@ -15,7 +15,7 @@ New to VGC? The [basics guide](./docs/vgc-basics.md) explains team preview, sets
 - Team preview carries a small signal about who wins. The best model, `synergy`, picks the winner of 58.2% of matches between pairs of teams it never saw, against 54.6% for a baseline that averages each Pokémon's win rate. A model that scores single Pokémon isn't clearly better than that baseline, so the edge comes from scoring pairs of teammates.
 - The signal weakens on later games, and with the 3,166 training matches that split leaves, it doesn't show up on games between players the model never saw. So part of the edge comes from players who also played in the training games.
 - The 2023 neural network, once its bugs are fixed, does no better than adding up one weight per Pokémon.
-- The model's favorite teams get estimates of 82 to 87%, and similar teams in the data won 65 to 79%. On held-out games there were too few similar teams to confirm any pick, so treat a recommendation as a team worth testing.
+- The model's top team gets an estimate of 87.0%, and the similar teams in the data won 79.2%. On held-out games there were too few similar teams to confirm any pick, so treat a recommendation as a team worth testing.
 
 [Results](#results) has the numbers behind each of these.
 
@@ -111,9 +111,9 @@ To check the recommendations, each model trained on the training games picked it
 
 The `popularity` baseline picks the most popular team on every split (Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu), and its similar test teams, 310 to 444 per split, won 54 to 56%. The matchup split's 13 wins out of 15 come from 7 accounts, and 6 of them also played in the training games, so they aren't new evidence. On the player split only 2 held-out teams resembled `synergy`'s pick, and both lost. So there are too few similar held-out teams to show its picks beat the most popular team.
 
-## Example recommendations
+## Example recommendation
 
-`python -m vgc recommend` with the default `synergy` model trained on every match prints three teams. Here's the first:
+`python -m vgc recommend` prints three teams. Here's the first, from the default `synergy` model trained on every match:
 
 ```
 Team 1: estimated win rate vs the field 87.0% (synergy)
@@ -127,32 +127,14 @@ Team 1: estimated win rate vs the field 87.0% (synergy)
   53 teams from 21 players in the data share 4+ of these Pokémon; they won 79.2%.
 ```
 
-With `--lock Dondozo --lock Tatsugiri --exclude "Flutter Mane"`:
-
-```
-Team 1: estimated win rate vs the field 82.0% (synergy)
-  Pokémon                contribution   teams  their win rate
-  Chi-Yu                      +8.0 pts    2036           54.1%
-  Cresselia                   +9.1 pts    1025           47.4%
-  Dondozo                     +7.2 pts     772           51.0%
-  Farigiraf                  +11.5 pts    1362           53.7%
-  Gholdengo                  +11.5 pts    3210           50.6%
-  Tatsugiri                   +7.2 pts     703           52.5%
-  17 teams from 10 players in the data share 4+ of these Pokémon; they won 64.7%.
-```
-
-After the teams, the command prints what each column means. A few things it doesn't say:
-
-- The contributions don't add up to the estimate. Each pair weight counts toward both Pokémon, and the estimate isn't a sum.
-- Every team needs similar teams from at least 10 players (`--min-support`), so one player repeating a team can't vouch for it alone.
-- Pokémon the search adds on its own appeared in at least 100 teams (`--min-games`). Locked ones can be rarer.
+The command explains each column after the teams. The contributions don't add up to the estimate, because each pair weight counts toward both Pokémon. A team needs similar teams from at least 10 players (`--min-support`), and a Pokémon the search adds on its own needs at least 100 teams in the data (`--min-games`).
 
 ## Limitations
 
 - **No sets, and no idea which four played.** The models don't see moves, items, abilities, Tera types, natures or stat spreads, so two players with the same six but different sets look like one team. This is probably the biggest gap, though nothing here measures it. The models also don't know which four each side brought. `sets.csv.gz` records what each Pokémon showed in battle, but no model uses it yet.
 - **Player skill counts as team strength.** A strong player makes their team look strong, and the models can't tell the two apart. The similar-teams rule counts players, so 22 games of one exact six from one account count once.
 - **Accounts aren't people.** Nothing here can tell when one person plays on several accounts. The 93 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 92 times between December 7 and 23, across 27 accounts. 17 of those accounts started at 1000, the rating every new account gets, and four of them played back to back one evening without overlapping. That fits one person cycling through fresh accounts and beating beginners.
-- **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. Both examples above are rated well above what their similar teams won, and on held-out games no estimate has been confirmed.
+- **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. The example above is rated well above what its similar teams won, and on held-out games no estimate has been confirmed.
 - **A narrow window.** The data is a few weeks of public replays from one regulation, and 31% are unrated games whose players' strength is unknown. Other formats need their own replays and a new species list.
 
 ## Project layout
