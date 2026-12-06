@@ -160,15 +160,11 @@ After the teams, the command prints what each column means. A few things it does
 
 ## Limitations
 
-- **No moves, items, abilities, Tera types, natures or stat spreads.** Two players with the same six can run completely different sets, and the model sees them as one team. This is probably the biggest gap, though nothing here measures it.
-- **The models don't know which four were used.** Each side picks four of its six after seeing the other team. `sets.csv.gz` records the four that were sent out, but no model uses it yet.
-- **Hidden forms.** Team preview shows `Urshifu-*` for both Single Strike and Rapid Strike, so the models treat them as one Pokémon, and the same goes for the Greninja forms. `sets.csv.gz` has the real form whenever it was sent out.
-- **Player skill counts as team strength.** A strong player makes their team look strong, and on accounts it never saw, `synergy` does no better than the win-rate baseline (see Results). The similar-teams rule counts players, so all 22 games of one exact six (Annihilape, Maushold, Regieleki, Rillaboom, Tornadus, Urshifu), which came from one account, count once.
-- **Accounts aren't people.** Nothing here can tell when one person plays on several accounts. The 93 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 92 times between December 7 and 23, across 27 accounts. 17 of those accounts started at 1000, the rating every new account gets, and most played 1 to 4 games. On December 22, four of them played back to back between 20:12 and 21:21 without overlapping. That fits one person cycling through fresh accounts and beating beginners. Half of rated games include a player below 1,172, and 6.6% include an account at exactly 1000.
-- **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. In the examples above, Team 1's estimate is 87.0% and its similar teams won 79.2%, Team 3's is 86.7% against 69.4%, and the Dondozo team's is 82.0% against 64.7%. On held-out data (Results), no estimate has been confirmed.
-- **A narrow window.** 98% of matches are from December 2023, the end of Regulation E. They're public replays only, and 31% are unrated games whose players' strength is unknown.
-- **No battle simulation.** Nothing here plays a battle out. A recommendation is six Pokémon that did well together in the data, with no moves or game plan attached.
-- **Regulation E only.** Other formats need their own replays and a new species list.
+- **No sets, and no idea which four played.** The models don't see moves, items, abilities, Tera types, natures or stat spreads, so two players with the same six but different sets look like one team. This is probably the biggest gap, though nothing here measures it. The models also don't know which four each side brought. `sets.csv.gz` records what each Pokémon showed in battle, but no model uses it yet.
+- **Player skill counts as team strength.** A strong player makes their team look strong, and the models can't tell the two apart. The similar-teams rule counts players, so 22 games of one exact six from one account count once.
+- **Accounts aren't people.** Nothing here can tell when one person plays on several accounts. The 93 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 92 times between December 7 and 23, across 27 accounts. 17 of those accounts started at 1000, the rating every new account gets, and four of them played back to back one evening without overlapping. That fits one person cycling through fresh accounts and beating beginners.
+- **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. Both examples above are rated well above what their similar teams won, and on held-out games no estimate has been confirmed.
+- **A narrow window.** The data is a few weeks of public replays from one regulation, and 31% are unrated games whose players' strength is unknown. Other formats need their own replays and a new species list.
 
 ## Project layout
 
