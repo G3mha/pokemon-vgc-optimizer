@@ -76,9 +76,9 @@ Every model gives a team a strength `f`, and the chance team A beats team B is `
 | `winrate` | Baseline. The average win rate of the six, pulled toward 50% by 20 pseudo-games. Its scale is fit on out-of-fold rates, because a Pokémon's in-sample rate already contains the result it's predicting. |
 | `bradley_terry` | Logistic regression on which Pokémon each side brought. Strength is the sum of six learned weights. L2 strength is picked by 5-fold cross-validation over matchup groups. |
 | `synergy` | `bradley_terry` plus one weight for each pair of teammates seen together at least 30 times, so cores like Dondozo + Tatsugiri can be worth more than their parts. |
-| `siamese` | The 2023 neural judge with the label fixed: embed each Pokémon, average the six, a 16-unit ReLU layer, one output. It's rebuilt in NumPy, with 32-dimensional embeddings instead of 256, no dropout, and early stopping on held-out matchups instead of 100 fixed epochs. A finite-difference test checks its gradients. |
+| `siamese` | The 2023 neural judge with the label fixed, rebuilt in NumPy: embed each Pokémon, average the six, one 16-unit ReLU layer, one output. |
 
-`recommend` runs a genetic search (200 teams, 80 generations, crossover from two parents' Pokémon, random mutation, top 10% kept) that maximizes the chosen model's strength. Every team it returns has six distinct species (Species Clause, so no two Ogerpon masks), only Pokémon that appear in the replays and aren't banned in Regulation E, every `--lock`, and no `--exclude`. Each returned team is checked against those rules before it's printed.
+`recommend` runs a genetic search that maximizes the chosen model's strength. Every team it returns has six distinct species (the Species Clause, so no two Ogerpon masks), only Pokémon that appear in the replays and aren't banned in Regulation E, every `--lock` and no `--exclude`.
 
 ## Results
 
