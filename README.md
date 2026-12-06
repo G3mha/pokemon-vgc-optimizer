@@ -1,12 +1,23 @@
 # Pokémon VGC Optimizer
 
-![Hero](./img/hero.jpg)
+![Two players at the 2022 Pokémon World Championships in London](./img/hero.jpg)
 
-This project recommends six-Pokémon teams for VGC Regulation E, the doubles format Pokémon Showdown ran as `gen9vgc2023regulatione`. It learns from 10,026 matches in public Showdown replays, played from September 2023 to January 2024, which teams tend to beat which. Then it searches for teams its model rates highly.
+This project recommends six-Pokémon teams for VGC Regulation E, the doubles format Pokémon Showdown ran as `gen9vgc2023regulatione`. It learns which teams tend to beat which from 10,026 matches in public Showdown replays, played from September 2023 to January 2024. Then it searches for teams its model rates highly.
 
-It only sees team preview: the six Pokémon each player brought and who won. It doesn't see moves, items, abilities, Tera types, natures or EVs, so read every number below as "what team preview alone can tell you."
+For each match it only knows the two teams at team preview and who won. Team preview is the screen where both players see each other's six Pokémon, before each picks four to use. The models don't see moves, items, abilities, Tera types, natures or EVs, so read every number below as "what team preview alone can tell you."
 
-New to VGC? Start with the [basics guide](./docs/vgc-basics.md).
+It started in 2023 as a course project in Jupyter notebooks. The `vgc` package rebuilds it and fixes the bugs listed in [What changed from the 2023 notebooks](#what-changed-from-the-2023-notebooks).
+
+New to VGC? The [basics guide](./docs/vgc-basics.md) explains team preview, sets, Showdown and the other terms used here.
+
+## What it found
+
+- Team preview carries a small signal about who wins. The best model, `synergy`, picks the winner of 58.2% of matches between pairs of teams it never saw, against 54.6% for a baseline that averages each Pokémon's win rate. A model that scores single Pokémon isn't clearly better than that baseline, so the edge comes from scoring pairs of teammates.
+- The signal weakens on later games, and with the 3,166 training matches that split leaves, it doesn't show up on games between players the model never saw. So part of the edge comes from players who also played in the training games.
+- The 2023 neural network, once its bugs are fixed, does no better than adding up one weight per Pokémon.
+- The model's favorite teams get estimates of 82 to 87%, and similar teams in the data won 65 to 79%. On held-out games there were too few similar teams to confirm any pick, so treat a recommendation as a team worth testing.
+
+[Results](#results) has the numbers behind each of these.
 
 ## Quick start
 
@@ -46,7 +57,7 @@ python -m vgc train --model synergy && python -m vgc recommend --model synergy
 - a 12-character SHA-256 hash of each player's Showdown id
 - the battle lines that show what each side sent out, used and held: switch-ins, moves, and item, ability and Tera reveals
 
-Usernames, chat and nicknames aren't kept. Each nickname in a battle line is replaced by the species it belongs to. The hash only groups matches by player; it isn't anonymity, since the replay id opens the public replay, usernames included. The replays were fetched again on 2026-12-05 to add the hashes and battle lines, and every one came back with the same contents.
+Usernames, chat and nicknames aren't kept. Each nickname in a battle line is replaced by the species it belongs to. The hash only groups matches by player. It doesn't make anyone anonymous, since the replay id opens the public replay, usernames included. The replays were fetched again on 2026-12-05 to add the hashes and battle lines, and every one came back with the same contents.
 
 `python -m vgc prepare` turns that into `data/processed/matches.csv`, one row per battle:
 
@@ -65,14 +76,16 @@ What `prepare` does on the way:
 
 - Takes names from team preview and keeps their forms, so `Ogerpon-Hearthflame`, `Chi-Yu`, `Landorus-Therian` and `Tauros-Paldea-Aqua` each stay distinct.
 - Uses the base species where team preview hides the form (`Urshifu-*`, `Greninja-*`). Purely cosmetic forms merge too: Tatsugiri's shapes, Vivillon patterns, East Sea Gastrodon, Maushold's family of four, and the others listed in `vgc/data.py`. Squawkabilly colours merge as well, though they differ in one possible ability.
-- Drops 168 replays where a team didn't have exactly six Pokémon (VGC allows four to six) and 1 played with custom rules that broke the Species Clause (four Crawdaunt).
-- Removes duplicates: the same battle saved under two replay ids, or the same start time with the same teams. This snapshot had none. The 560 duplicates in the 2023 CSV came from re-running the old scraper into the same file.
+- Drops 168 replays where a team didn't have exactly six Pokémon (VGC allows four to six) and 1 whose custom rules let a team bring four Crawdaunt, which breaks the Species Clause.
+- Removes duplicates: the same battle saved under two replay ids, or the same start time with the same teams. This snapshot had none.
 - Stops if a team contains a Pokémon banned in Regulation E (restricted legendaries and mythicals).
 - Drops 21 games played with custom rules (Tera Type Preview, Protean Palace, which gives every Pokémon Protean, Scalemons, and a few more), since they aren't Regulation E as the ladder played it. It also drops 62 that ended in a forfeit at team preview, before any Pokémon was sent out, since the teams never played.
 
 That leaves 10,026 matches with 516 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07. 9,854 of them (98%) are from December 2023, because Showdown's search now returns few older replays. So the data shows the last few weeks of Regulation E on Showdown. October and November are barely in it. The matches come from 7,037 accounts. Half played once, and the busiest 10% brought 40% of all teams.
 
-To study stronger players only, `python -m vgc prepare --min-elo 1300` keeps rated games where both players started at 1,300 or higher. Unrated games are dropped too, since there's no rating to check. It rewrites `data/processed/matches.csv`, so `evaluate`, `train` and `recommend` all use the filtered set until you run plain `prepare` again. At 1,300 it keeps 1,927 matches, dropping 3,076 unrated games and 5,023 with a player below 1,300. On those, `synergy`'s gain over the best baseline is clear of zero only on the time split (0.021, 95% interval 0.005 to 0.037). On the matchup and size-matched splits it isn't, and on the player split it's clearly worse (-0.031, -0.049 to -0.015). At 1,600 only 89 matches remain, too few for any team to meet the recommendation rules, and `evaluate` reports that in place of a team.
+To study stronger players only, `python -m vgc prepare --min-elo 1300` keeps rated games where both players started at 1,300 or higher. Unrated games are dropped too, since there's no rating to check. It rewrites `data/processed/matches.csv`, so `evaluate`, `train` and `recommend` all use the filtered set until you run plain `prepare` again. [Stronger players only](#stronger-players-only) shows what it does to the results.
+
+`data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii in November 2023. It's used to group forms for the Species Clause. Eleven species in the replays aren't on it: Comfey, Kingdra, Perrserker, Walking Wake, and seven from the Sinnoh starter lines (Grotle, Torterra, Monferno, Infernape, Piplup, Prinplup and Empoleon). `prepare` lists them.
 
 ### What each Pokémon revealed in battle
 
@@ -88,20 +101,26 @@ To study stronger players only, `python -m vgc prepare --min-elo 1300` keeps rat
 
 It covers 75,124 Pokémon from all 10,026 matches. Every side brings four, and all four were seen for 81% of sides. On the rest, a Pokémon that was brought but never switched in left no trace. At least one move is known for 90% of Pokémon, an ability for 41%, an item for 33% and a Tera type for 21%. Everything here is what the battle happened to show. Flutter Mane showed an item in 1,783 of the 3,942 times it was sent out, and 1,438 of those were Booster Energy.
 
-Who owns a revealed item or ability isn't always the Pokémon on the line. `-damage|p2a: Grimmsnarl|…|[from] item: Rocky Helmet|[of] p1b: Amoonguss` is Amoonguss's helmet. The rules in `vgc/data.py` come from surveying every line shape in the 10,278 replays: heals belong to the healed Pokémon except Hospitality, item thieves own the ability and their victim owns the item, veils belong to the ally that blocks, and after Skill Swap, Mummy, Transform or Worry Seed a Pokémon's abilities and moves are borrowed until it switches out. Zoroark's Illusion is undone when it's revealed. After these rules no side has more than four Pokémon sent out, and the rarest abilities left on common Pokémon are all ones they can legally have.
+Who owns a revealed item or ability isn't always the Pokémon on the line. `-damage|p2a: Grimmsnarl|…|[from] item: Rocky Helmet|[of] p1b: Amoonguss` is Amoonguss's helmet. The rules in `vgc/data.py` come from surveying every line shape in the 10,278 replays:
+
+- A heal belongs to the healed Pokémon, except Hospitality, which belongs to the healer.
+- When an ability steals an item, the thief owns the ability and its victim owns the item.
+- A veil belongs to the ally that blocks.
+- After Skill Swap, Mummy, Transform or Worry Seed, a Pokémon's abilities and moves are borrowed until it switches out.
+- Zoroark's Illusion is undone when it's revealed.
+
+After these rules no side has more than four Pokémon sent out, and the rarest abilities left on common Pokémon are all ones they can legally have.
 
 The models don't use this table yet. It's recorded during the battle, so a Pokémon that fainted early shows less, and using it to predict the winner would leak the outcome.
-
-`data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii in November 2023. It's used to group forms for the Species Clause. Eleven species in the replays aren't on it: Comfey, Kingdra, Perrserker, Walking Wake, and seven from the Sinnoh starter lines (Grotle, Torterra, Monferno, Infernape, Piplup, Prinplup and Empoleon). `prepare` lists them.
 
 ## What changed from the 2023 notebooks
 
 The notebooks reported 56% and 60% test accuracy and produced teams like Typhlosion, Morpeko, Ambipom, Toxicroak, Pichu and Quagsire. Four problems were behind that:
 
 1. **Names were cut at the first hyphen.** The scraper's regex stopped at `-`, so Chi-Yu, Chien-Pao, Ting-Lu and Wo-Chien became "Chi", "Chien", "Ting" and "Wo". Every form merged into its base too: the four Ogerpon masks, Landorus-Therian and Landorus, all the Rotom forms. Replay ids and dates weren't saved, and re-running the scraper appended to the same CSV, which left 560 exact duplicate rows.
-2. **The search maximized the losing score.** The label was `winner - 1`, which is 1 when player 2 won, and the model's output was `judge(p1) - judge(p2)`. Training made a high judge score mean "this team loses," and the genetic search maximized it. The search also used float genes, so it could produce ids outside the vocabulary and the same Pokémon twice (the 2023 output has two Morpeko).
-3. **The two compared models were one model.** `model` and `model_stratified` wrapped the same `judge`, so training the second continued from the first's weights.
-4. **The test set leaked.** The split was by row, so a matchup played more than once could land on both sides. Re-running the notebook's own split on its CSV, 287 of the 2,877 test rows (10.0%) had the same matchup in training, and 182 of those were identical rows.
+2. **The search maximized the losing score.** The label was `winner - 1`, which is 1 when player 2 won. A network called `judge` scored each team, and the model's output was `judge(p1) - judge(p2)`. Training made a high judge score mean "this team loses," and the genetic search maximized it. The search also stored teams as floats, so it could produce Pokémon ids that don't exist and the same Pokémon twice (the 2023 output has two Morpeko).
+3. **The two compared models were one model.** The notebook's `model` and `model_stratified` wrapped the same `judge`, so training the second continued from the first's weights.
+4. **The test set leaked.** The split was by row, so a matchup (the same two teams, whichever side each was on) played more than once could land on both sides. Re-running the notebook's own split on its CSV, 287 of the 2,877 test rows (10.0%) had the same matchup in training, and 182 of those were identical rows. So the 56% and 60% were partly measured on games the model had trained on.
 
 Here's what replaced each:
 
@@ -131,7 +150,7 @@ Full tables are in [`results/evaluation.md`](./results/evaluation.md). Every spl
 - **matchup**: random matchups go to test (8,021 train, 2,005 test).
 - **time**: the most recent matchups go to test (8,021 train, 2,005 test, from 2023-12-15 to 2024-01-07).
 - **player**: 3,147 of the 7,037 accounts (45%) are held out. Test is matches between two held-out accounts, training is matches with neither. The 4,923 matches between the groups are dropped, and so are 9 test matches whose matchup also appears in training (3,166 train, 1,928 test). No account is on both sides.
-- **matchup, training cut to 3,166**: the matchup split with training shrunk to the player split's size, so the two can be compared fairly.
+- **control**: the matchup split with training cut to 3,166 matches, the player split's size, so the two can be compared fairly. `evaluation.md` calls it "matchup (training cut to 3166)".
 
 Predicting the winner from team preview, with all the training data:
 
@@ -161,8 +180,6 @@ Holding out accounts, at equal training size:
 
 With 3,166 training matches, accounts the models never saw are harder to predict than matchups they never saw. On the control, `synergy`'s gain over `winrate` is clear of zero (0.006, 0.002 to 0.010). On held-out accounts it isn't (-0.002, -0.009 to 0.004), and no model gets past 52.7% accuracy. One random split could be luck, so `evaluate` repeats both with four more seeds. Across the five, `synergy`'s gain on the control was positive every time and clear of zero twice. On held-out accounts it ranged from -0.012 to 0.000, and once it was clearly below zero. So some of `synergy`'s edge on the matchup split comes from accounts that also played in training, and the matchup numbers above overstate how well it predicts games between new players.
 
-So team preview carries a small signal about who wins, mostly through pairs of teammates. It needs thousands of matches to show up, it weakens when you predict later games, and on players the model hasn't seen it doesn't show up at all at this training size. The 2023 neural judge, once its label is fixed, does no better than adding up per-Pokémon weights.
-
 The recommendations are harder to check. In each split, every model trained on the training games picked its best team, and `evaluate` looked at how test-set teams sharing 4+ of those Pokémon did:
 
 | Split | Model's pick | Model's estimate | Similar test teams (accounts) | They won |
@@ -174,11 +191,15 @@ The recommendations are harder to check. In each split, every model trained on t
 | player | popularity: same team | 53.0% | 444 (243) | 54.1% ± 4.6 |
 | player | synergy: Chi-Yu, Gholdengo, Heatran, Iron Bundle, Landorus-Therian, Urshifu | 83.7% | 2 (2) | 0 of 2 |
 
-The matchup split's 13 wins out of 15 come from 7 accounts, and 6 of them also played in the training games, so they aren't new evidence. On the player split, where every test account is new, only 2 held-out teams resembled `synergy`'s pick, and both lost. The model's estimates run far above anything measured, and there are too few similar held-out teams to show its picks beat the most popular team. Treat recommendations as teams worth testing, not as proven better teams.
+The matchup split's 13 wins out of 15 come from 7 accounts, and 6 of them also played in the training games, so they aren't new evidence. On the player split, where every test account is new, only 2 held-out teams resembled `synergy`'s pick, and both lost. The model's estimates run far above anything measured, and there are too few similar held-out teams to show its picks beat the most popular team.
+
+### Stronger players only
+
+`prepare --min-elo 1300` keeps 1,927 matches, dropping 3,076 unrated games and 5,023 with a player below 1,300. On those, `synergy`'s gain is clear of zero only on the time split (0.021, 95% interval 0.005 to 0.037). On the matchup split and the control it isn't, and on the player split it's clearly below zero (-0.031, -0.049 to -0.015). At 1,600 only 89 matches remain, too few for any team to meet the recommendation rules, and `evaluate` says so in place of a team.
 
 ## Example recommendations
 
-`python -m vgc recommend` with the default `synergy` model trained on every match (first and third of three teams shown):
+`python -m vgc recommend` with the default `synergy` model trained on every match prints three teams. Here are Teams 1 and 3, since Team 2 differs from Team 1 by one Pokémon:
 
 ```
 Team 1: estimated win rate vs the field 87.0% (synergy)
@@ -218,22 +239,23 @@ Team 1: estimated win rate vs the field 82.0% (synergy)
 
 How to read each number:
 
-- **Estimated win rate vs the field**: the model's average predicted chance of beating each of the 20,052 teams brought in the dataset, from team preview alone. It's a ranking score, and it's optimistic: the search picks the teams the model rates highest, which includes the ones it overrates.
-- **Contribution**: how many points the estimate drops if that slot is left blank (the value the model gives a Pokémon it never saw). It includes that Pokémon's pair weights with the other five.
+- **Estimated win rate vs the field**: the model's average predicted chance of beating each of the 20,052 teams brought in the dataset, from team preview alone. It's a ranking score, and it runs high (see Optimistic scores under Limitations).
+- **Contribution**: how many points the estimate drops if that slot is left blank (the value the model gives a Pokémon it never saw). It includes that Pokémon's pair weights with the other five. The contributions don't add up to the estimate, because each pair weight counts toward both Pokémon and the estimate isn't a sum.
 - **Teams / their win rate**: how many teams in the data included that Pokémon and how often they won. This is a plain count with no model involved.
-- **Similar teams**: how many teams in the data share at least 4 of the six, how many players (accounts) brought them, and how often they won. Every recommendation needs similar teams from at least 10 players (`--min-support`), so one player repeating a team can't vouch for it alone. It's a closer look at reality than the estimate, though it's in-sample, and one person on several accounts still counts several times (see Limitations). For the Dondozo team, the model says 82.0% and the 17 similar teams won 64.7%.
+- **Similar teams**: how many teams in the data share at least 4 of the six, how many players (accounts) brought them, and how often they won. Every recommendation needs similar teams from at least 10 players (`--min-support`), so one player repeating a team can't vouch for it alone. It's a closer look at reality than the estimate, though it's in-sample, and one person on several accounts still counts several times (see Limitations).
 
 Every Pokémon the search may pick on its own appeared in at least 100 teams (`--min-games`), and locked Pokémon are allowed below that.
 
 ## Limitations
 
 - **No moves, items, abilities, Tera types, natures or stat spreads.** Two players with the same six can run completely different sets, and the model sees them as one team. This is probably the biggest gap, though nothing here measures it.
-- **Team preview, not the four brought.** Each side picks four of its six after seeing the other team, and the models never see which four. `sets.csv.gz` records the four that were sent out, but no model uses it yet.
+- **The models don't know which four were used.** Each side picks four of its six after seeing the other team. `sets.csv.gz` records the four that were sent out, but no model uses it yet.
 - **Hidden forms.** Team preview shows `Urshifu-*` for both Single Strike and Rapid Strike, so the models treat them as one Pokémon, and the same goes for the Greninja forms. `sets.csv.gz` has the real form whenever it was sent out.
-- **Player skill counts as team strength, and accounts aren't people.** A strong player makes their team look strong, and `synergy` does no better than the win-rate baseline on accounts it never saw (see Results). The player split and the player-based evidence rule handle what account ids can show. For example, all 22 games of one exact six (Annihilape, Maushold, Regieleki, Rillaboom, Tornadus, Urshifu) came from one account, and now count once. They can't handle one person on several accounts. The 93 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 92 times between December 7 and 23, across 27 accounts. 17 of those accounts started at 1000, the rating every new account gets, most played 1 to 4 games, and on December 22 four of them played back to back between 20:12 and 21:21 without overlapping. That fits one person cycling fresh accounts and beating beginners, and each account gets its own hash. Half of rated games include a player below 1,172, and 6.6% include an account at exactly 1000.
+- **Player skill counts as team strength.** A strong player makes their team look strong, and on accounts it never saw, `synergy` does no better than the win-rate baseline (see Results). The similar-teams rule counts players, so all 22 games of one exact six (Annihilape, Maushold, Regieleki, Rillaboom, Tornadus, Urshifu), which came from one account, count once.
+- **Accounts aren't people.** Nothing here can tell when one person plays on several accounts. The 93 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 92 times between December 7 and 23, across 27 accounts. 17 of those accounts started at 1000, the rating every new account gets, and most played 1 to 4 games. On December 22, four of them played back to back between 20:12 and 21:21 without overlapping. That fits one person cycling through fresh accounts and beating beginners. Half of rated games include a player below 1,172, and 6.6% include an account at exactly 1000.
 - **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. In the examples above, Team 1's estimate is 87.0% and its similar teams won 79.2%, Team 3's is 86.7% against 69.4%, and the Dondozo team's is 82.0% against 64.7%. On held-out data (Results), no estimate has been confirmed.
 - **A narrow window.** 98% of matches are from December 2023, the end of Regulation E. They're public replays only, and 31% are unrated games whose players' strength is unknown.
-- **No battle simulation.** Nothing here plays a battle out, so a recommendation is a team-preview pattern, not a tested game plan.
+- **No battle simulation.** Nothing here plays a battle out. A recommendation is six Pokémon that did well together in the data, with no moves or game plan attached.
 - **Regulation E only.** Other formats need their own replays and a new species list.
 
 ## Project layout
@@ -248,7 +270,10 @@ vgc/__main__.py     the command line
 tests/              parsing, splitting, model direction, gradient check, search
 data/raw/           the replay snapshot
 data/processed/     the clean match table and the revealed sets
-results/            evaluation output
+data/output/        the 2023 species list, used for the Species Clause
+results/            evaluation output, as Markdown and JSON
+models/             trained models, written by `train` (not committed)
+docs/               VGC basics
 legacy/             the 2023 notebooks and the files they read and wrote
 ```
 
