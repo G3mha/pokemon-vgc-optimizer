@@ -12,7 +12,7 @@ SNAPSHOT = Path("data/raw/regE_replays.jsonl.gz")
 MATCHES = Path("data/processed/matches.csv")
 SETS = Path("data/processed/sets.csv.gz")
 # Serebii's Paldea + Kitakami + HOME-transfer lists, scraped by legacy/01_web_scraper.ipynb in late 2023.
-# It predates Indigo Disk, so a few Pokémon Showdown allowed in December 2023 are missing from it.
+# It misses a few species that Showdown allowed and the replays use; `prepare` prints them.
 SPECIES_LIST = Path("data/output/pokemon_regE.txt")
 
 STANDARD_RULES = {"Species Clause: Limit one of each Pokémon", "Item Clause: Limit one of each item"}

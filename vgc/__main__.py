@@ -10,7 +10,7 @@ from .models import MODELS
 
 RESULTS = Path("results")
 MODEL_DIR = Path("models")
-DEFAULT_MODEL = "synergy"  # best held-out log loss on both splits (results/evaluation.md)
+DEFAULT_MODEL = "synergy"  # the only model clearly ahead of the best baseline on the matchup split
 SEEDS = 5  # fresh matchup and player splits in the seed check
 DECIMALS = 6  # evaluation.json precision; Linux and macOS BLAS differ around the 15th digit
 
