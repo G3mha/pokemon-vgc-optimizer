@@ -86,7 +86,7 @@ Full tables are in [`results/evaluation.md`](./results/evaluation.md). Every spl
 
 - **matchup**: random matchups go to test (8,021 train, 2,005 test).
 - **time**: the most recent matchups go to test (8,021 train, 2,005 test, from 2023-12-15 to 2024-01-07).
-- **player**: 3,147 of the 7,037 accounts (45%) are held out. Test is matches between two held-out accounts, training is matches with neither. The 4,923 matches between the groups are dropped, and so are 9 test matches whose matchup also appears in training (3,166 train, 1,928 test). No account is on both sides.
+- **player**: 3,147 of the 7,037 accounts (45%) are held out. Test is matches between two held-out accounts, and training is matches with neither (3,166 train, 1,928 test).
 - **control**: the matchup split with training cut to 3,166 matches, the player split's size, so the two can be compared fairly. `evaluation.md` calls it "matchup (training cut to 3166)".
 
 Predicting the winner from team preview, with all the training data:
@@ -107,17 +107,7 @@ Accuracy has a 95% interval of about ±2.2 points at this test size. To compare 
 - On the matchup split, `synergy` is the only model whose gain over the `winrate` baseline is clear of zero: 0.020, 95% interval 0.012 to 0.029. Over five random matchup splits (the last table in `results/evaluation.md`), its gain ranged from 0.012 to 0.024 and was clear of zero every time. `bradley_terry` (0.001, -0.002 to 0.005) isn't, and `siamese` does slightly worse (-0.005, -0.010 to -0.000).
 - On the time split nothing clearly beats the `popularity` baseline. `synergy` gains 0.008 (-0.003 to 0.019), and every other model's interval includes zero.
 
-Holding out accounts, at equal training size:
-
-| Model | Accuracy (player) | Log loss (player) | AUC (player) | Accuracy (control) | Log loss (control) | AUC (control) |
-| --- | --- | --- | --- | --- | --- | --- |
-| popularity | 50.6% | 0.692 | 0.517 | 51.2% | 0.693 | 0.516 |
-| winrate | 51.9% | 0.691 | 0.534 | 53.9% | 0.689 | 0.559 |
-| bradley_terry | 52.7% | 0.693 | 0.539 | 53.8% | 0.689 | 0.554 |
-| synergy | 52.6% | 0.694 | 0.544 | 53.8% | 0.683 | 0.573 |
-| siamese | 52.0% | 0.692 | 0.527 | 53.5% | 0.689 | 0.547 |
-
-With 3,166 training matches, accounts the models never saw are harder to predict than matchups they never saw. On the control, `synergy`'s gain over `winrate` is clear of zero (0.006, 0.002 to 0.010). On held-out accounts it isn't (-0.002, -0.009 to 0.004), and no model gets past 52.7% accuracy. One random split could be luck, so `evaluate` repeats both with four more seeds. Across the five, `synergy`'s gain on the control was positive every time and clear of zero twice. On held-out accounts it ranged from -0.012 to 0.000, and once it was clearly below zero. So some of `synergy`'s edge on the matchup split comes from accounts that also played in training, and the matchup numbers above overstate how well it predicts games between new players.
+Games between accounts the models never saw are harder. On the player split no model gets past 52.7% accuracy, and `synergy`'s gain over `winrate` is -0.002 (-0.009 to 0.004). On the control, with the same 3,166 training matches, its gain is clear of zero (0.006, 0.002 to 0.010). Over five seeds the gain was positive on the control every time (clear of zero twice) and between -0.012 and 0.000 on held-out accounts, once clearly below zero. So part of `synergy`'s edge on the matchup split comes from accounts that also played in training.
 
 The recommendations are harder to check. In each split, every model trained on the training games picked its best team, and `evaluate` looked at how test-set teams sharing 4+ of those Pokémon did:
 
