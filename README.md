@@ -82,45 +82,34 @@ Every model gives a team a strength `f`, and the chance team A beats team B is `
 
 ## Results
 
-Full tables are in [`results/evaluation.md`](./results/evaluation.md). Every split holds out about 20% of matches, and no matchup is on both sides:
+[`results/evaluation.md`](./results/evaluation.md) has the full tables, including log loss and AUC for every model. Each split keeps every matchup on one side only:
 
 - **matchup**: random matchups go to test (8,021 train, 2,005 test).
-- **time**: the most recent matchups go to test (8,021 train, 2,005 test, from 2023-12-15 to 2024-01-07).
-- **player**: 3,147 of the 7,037 accounts (45%) are held out. Test is matches between two held-out accounts, and training is matches with neither (3,166 train, 1,928 test).
-- **control**: the matchup split with training cut to 3,166 matches, the player split's size, so the two can be compared fairly. `evaluation.md` calls it "matchup (training cut to 3166)".
+- **time**: the latest matchups go to test, from 2023-12-15 on (8,021 train, 2,005 test).
+- **player**: 45% of accounts are held out. Test is games between two of them, and training is games with neither (3,166 train, 1,928 test).
+- **control**: the matchup split with training cut to 3,166 matches, so it can be compared with the player split at equal size.
 
-Predicting the winner from team preview, with all the training data:
+Accuracy has a 95% interval of about ±2.2 points, too wide to tell most of these models apart. So `evaluate` also scores each prediction with log loss: -ln of the chance the model gave the actual winner, so a confident wrong guess costs the most. A model's **gain** is the better baseline's log loss (`popularity` on the time split, `winrate` on the rest) minus its own, averaged over the test matches, so a positive gain means it predicted better than the baseline. The 95% interval comes from bootstrapping whole matchups, and bold marks a gain that's clear of zero, meaning its whole interval is above zero.
 
-| Model | Accuracy (matchup) | Log loss (matchup) | AUC (matchup) | Accuracy (time) | Log loss (time) | AUC (time) |
-| --- | --- | --- | --- | --- | --- | --- |
-| coin flip | 50.0% | 0.693 | 0.500 | 50.0% | 0.693 | 0.500 |
-| popularity | 51.0% | 0.693 | 0.517 | 52.8% | 0.690 | 0.547 |
-| winrate | 54.6% | 0.685 | 0.572 | 52.4% | 0.693 | 0.542 |
-| bradley_terry | 55.8% | 0.684 | 0.578 | 53.4% | 0.693 | 0.551 |
-| **synergy** | **58.2%** | **0.665** | **0.623** | **56.6%** | **0.683** | **0.587** |
-| siamese | 54.7% | 0.690 | 0.567 | 53.2% | 0.693 | 0.541 |
+| Model | Accuracy (matchup) | Gain (matchup) | Gain (time) | Gain (player) | Gain (control) |
+| --- | --- | --- | --- | --- | --- |
+| popularity (baseline) | 51.0% | | | | |
+| winrate (baseline) | 54.6% | | | | |
+| bradley_terry | 55.8% | 0.001 (-0.002 to 0.005) | -0.003 (-0.011 to 0.005) | -0.001 (-0.004 to 0.002) | 0.001 (-0.002 to 0.003) |
+| synergy | 58.2% | **0.020 (0.012 to 0.029)** | 0.008 (-0.003 to 0.019) | -0.002 (-0.009 to 0.004) | **0.006 (0.002 to 0.010)** |
+| siamese | 54.7% | -0.005 (-0.010 to -0.000) | -0.002 (-0.009 to 0.004) | 0.000 (-0.003 to 0.003) | 0.000 (-0.003 to 0.003) |
 
-Lower log loss is better. It averages -ln of the chance the model gave the actual winner, so a confident wrong guess costs the most, and always saying 50% scores 0.693. AUC is the chance that a match player 1 won got a higher predicted chance than a match player 1 lost, so 0.5 is a coin flip.
+`synergy` is the only model clearly ahead on random matchups, and over five random matchup splits its gain stayed clear of zero every time (0.012 to 0.024). On the latest games nothing clearly beats `popularity`. With 3,166 training matches, `synergy` is clearly ahead on the control but not on games between accounts it never saw. Over five seeds its gain there ranged from -0.012 to 0.000, once clearly below zero. So part of its edge on the matchup split comes from accounts that also played in training.
 
-Accuracy has a 95% interval of about ±2.2 points at this test size. To compare models more finely, `evaluate` computes each model's **gain**: the better baseline's log loss on each test match minus the model's, averaged over the test set. A positive gain means the model predicted better than the baseline. Bootstrapping whole matchups gives the gain a 95% interval, and a gain is **clear of zero** when that whole interval is on one side of zero.
+To check the recommendations, each model trained on the training games picked its best team, and `evaluate` looked at how held-out teams sharing 4+ of those Pokémon did:
 
-- On the matchup split, `synergy` is the only model whose gain over the `winrate` baseline is clear of zero: 0.020, 95% interval 0.012 to 0.029. Over five random matchup splits (the last table in `results/evaluation.md`), its gain ranged from 0.012 to 0.024 and was clear of zero every time. `bradley_terry` (0.001, -0.002 to 0.005) isn't, and `siamese` does slightly worse (-0.005, -0.010 to -0.000).
-- On the time split nothing clearly beats the `popularity` baseline. `synergy` gains 0.008 (-0.003 to 0.019), and every other model's interval includes zero.
-
-Games between accounts the models never saw are harder. On the player split no model gets past 52.7% accuracy, and `synergy`'s gain over `winrate` is -0.002 (-0.009 to 0.004). On the control, with the same 3,166 training matches, its gain is clear of zero (0.006, 0.002 to 0.010). Over five seeds the gain was positive on the control every time (clear of zero twice) and between -0.012 and 0.000 on held-out accounts, once clearly below zero. So part of `synergy`'s edge on the matchup split comes from accounts that also played in training.
-
-The recommendations are harder to check. In each split, every model trained on the training games picked its best team, and `evaluate` looked at how test-set teams sharing 4+ of those Pokémon did:
-
-| Split | Model's pick | Model's estimate | Similar test teams (accounts) | They won |
+| Split | `synergy`'s pick | Estimate | Similar test teams (accounts) | They won |
 | --- | --- | --- | --- | --- |
-| matchup | popularity: Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu | 54.1% | 431 (273) | 55.7% ± 4.7 |
-| matchup | synergy: Clefairy, Maushold, Ogerpon-Cornerstone, Rillaboom, Tornadus, Urshifu | 86.5% | 15 (7) | 13 of 15 |
-| time | popularity: same team | 53.0% | 310 (165) | 55.5% ± 5.5 |
-| time | synergy: Chi-Yu, Flutter Mane, Iron Hands, Landorus, Ogerpon-Cornerstone, Urshifu | 87.5% | 48 (18) | 62.5% ± 13.7 |
-| player | popularity: same team | 53.0% | 444 (243) | 54.1% ± 4.6 |
-| player | synergy: Chi-Yu, Gholdengo, Heatran, Iron Bundle, Landorus-Therian, Urshifu | 83.7% | 2 (2) | 0 of 2 |
+| matchup | Clefairy, Maushold, Ogerpon-Cornerstone, Rillaboom, Tornadus, Urshifu | 86.5% | 15 (7) | 13 of 15 |
+| time | Chi-Yu, Flutter Mane, Iron Hands, Landorus, Ogerpon-Cornerstone, Urshifu | 87.5% | 48 (18) | 62.5% ± 13.7 |
+| player | Chi-Yu, Gholdengo, Heatran, Iron Bundle, Landorus-Therian, Urshifu | 83.7% | 2 (2) | 0 of 2 |
 
-The matchup split's 13 wins out of 15 come from 7 accounts, and 6 of them also played in the training games, so they aren't new evidence. On the player split, where every test account is new, only 2 held-out teams resembled `synergy`'s pick, and both lost. The model's estimates run far above anything measured, and there are too few similar held-out teams to show its picks beat the most popular team.
+The `popularity` baseline picks the most popular team on every split (Arcanine-Hisui, Flutter Mane, Iron Hands, Rillaboom, Tornadus, Urshifu), and its similar test teams, 310 to 444 per split, won 54 to 56%. The matchup split's 13 wins out of 15 come from 7 accounts, and 6 of them also played in the training games, so they aren't new evidence. On the player split only 2 held-out teams resembled `synergy`'s pick, and both lost. So there are too few similar held-out teams to show its picks beat the most popular team.
 
 ## Example recommendations
 
