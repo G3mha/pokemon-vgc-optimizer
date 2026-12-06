@@ -124,7 +124,7 @@ The matchup split's 13 wins out of 15 come from 7 accounts, and 6 of them also p
 
 ## Example recommendations
 
-`python -m vgc recommend` with the default `synergy` model trained on every match prints three teams. Here are Teams 1 and 3, since Team 2 differs from Team 1 by one Pokémon:
+`python -m vgc recommend` with the default `synergy` model trained on every match prints three teams. Here's the first:
 
 ```
 Team 1: estimated win rate vs the field 87.0% (synergy)
@@ -136,16 +136,6 @@ Team 1: estimated win rate vs the field 87.0% (synergy)
   Ogerpon-Cornerstone        +10.5 pts     358           60.3%
   Urshifu                     +9.0 pts    5947           51.5%
   53 teams from 21 players in the data share 4+ of these Pokémon; they won 79.2%.
-
-Team 3: estimated win rate vs the field 86.7% (synergy)
-  Pokémon                contribution   teams  their win rate
-  Brambleghast                +5.8 pts     362           59.1%
-  Chi-Yu                      +8.6 pts    2036           54.1%
-  Landorus                   +11.6 pts     889           56.9%
-  Ogerpon-Cornerstone        +12.5 pts     358           60.3%
-  Tornadus                    +5.5 pts    5387           51.8%
-  Urshifu                     +8.8 pts    5947           51.5%
-  124 teams from 40 players in the data share 4+ of these Pokémon; they won 69.4%.
 ```
 
 With `--lock Dondozo --lock Tatsugiri --exclude "Flutter Mane"`:
@@ -162,14 +152,11 @@ Team 1: estimated win rate vs the field 82.0% (synergy)
   17 teams from 10 players in the data share 4+ of these Pokémon; they won 64.7%.
 ```
 
-How to read each number:
+After the teams, the command prints what each column means. A few things it doesn't say:
 
-- **Estimated win rate vs the field**: the model's average predicted chance of beating each of the 20,052 teams brought in the dataset, from team preview alone. It's a ranking score, and it runs high (see Optimistic scores under Limitations).
-- **Contribution**: how many points the estimate drops if that slot is left blank (the value the model gives a Pokémon it never saw). It includes that Pokémon's pair weights with the other five. The contributions don't add up to the estimate, because each pair weight counts toward both Pokémon and the estimate isn't a sum.
-- **Teams / their win rate**: how many teams in the data included that Pokémon and how often they won. This is a plain count with no model involved.
-- **Similar teams**: how many teams in the data share at least 4 of the six, how many players (accounts) brought them, and how often they won. Every recommendation needs similar teams from at least 10 players (`--min-support`), so one player repeating a team can't vouch for it alone. It's a closer look at reality than the estimate, though it's in-sample, and one person on several accounts still counts several times (see Limitations).
-
-Every Pokémon the search may pick on its own appeared in at least 100 teams (`--min-games`), and locked Pokémon are allowed below that.
+- The contributions don't add up to the estimate. Each pair weight counts toward both Pokémon, and the estimate isn't a sum.
+- Every team needs similar teams from at least 10 players (`--min-support`), so one player repeating a team can't vouch for it alone.
+- Pokémon the search adds on its own appeared in at least 100 teams (`--min-games`). Locked ones can be rarer.
 
 ## Limitations
 
