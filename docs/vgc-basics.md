@@ -1,28 +1,46 @@
-# Pokémon VGC Basics
+# VGC basics
 
-## What is VGC?
+This page explains the Pokémon terms the README uses. You don't need to play the games to follow it.
 
-The Pokémon Video Game Championship (VGC) is the official competitive format for Pokémon games run by The Pokémon Company International. It features double battles (2v2) with teams of 4-6 Pokémon, requiring strategic team building, prediction, and adaptation.
+## Doubles, team preview and bring four
 
-## Competitive Circuit Structure
+VGC (Video Game Championships) is the official competitive format for the Pokémon games. Battles are doubles: each side has two Pokémon on the field at once, and every Pokémon is set to level 50.
 
-The competitive circuit follows a season structure:
+Each player has a team of up to six, and almost every team in this data has six. Before a game starts, both players see the other side's six Pokémon. That screen is **team preview**. Then each player secretly picks four of their six to use in that game, and the two they lead with.
 
-- **Local Events**: Premier Challenges and Midseason Showdowns at authorized venues
-- **Regional Championships**: Larger tournaments held in major cities
-- **International Championships**: Major events in North America, Europe, Oceania, and Latin America
-- **World Championships**: Season-culminating event with qualified players from around the world
+Team preview is all this project's models see: the two sixes and who won. They don't know which four each side picked.
 
-Players earn Championship Points through tournament placements to qualify for Worlds. Online competitions also offer practice and sometimes Championship Points.
+Two rules limit what a team can hold:
 
-## Format Rotations
+- **Species Clause**: no two Pokémon of the same species. A team can't have two Ogerpon, even with different masks.
+- **Item Clause**: no two Pokémon holding the same item.
 
-"Rotations" in VGC refer to rule changes that occur periodically:
+## Sets
 
-- **Game Version**: Rules update when new Pokémon games release
-- **Series Rules**: Changes within a season that modify allowed Pokémon
-- **Restricted Legendaries**: Some formats allow limited legendary Pokémon
-- **Item Clauses**: Restrictions on duplicate items
-- **Team Preview**: Shows opponent's team before selecting battle Pokémon
+Two copies of the same Pokémon can play very differently, because each player chooses its:
 
-The format typically refreshes annually with new ruleset announcements. These rotations prevent metagame stagnation and challenge players to adapt team building strategies regularly.
+- four **moves**
+- held **item**
+- **ability**, from the ones that species can have
+- **Tera type**: once per game, one Pokémon can Terastallize and change its type to this one
+- **nature** and **EVs**, which shift its stats
+
+Together these make up the Pokémon's **set**. Team preview shows none of it. Some of it shows up during the battle, when a Pokémon uses a move or its item or ability triggers, and the project records that in `sets.csv.gz`.
+
+## Regulations
+
+The list of allowed Pokémon changes every few months. Each list is a **regulation**, named by a letter. Regulation E was the one for Pokémon Scarlet and Violet in late 2023. It banned restricted legendaries (Koraidon, Miraidon and others) and mythicals (Mew and others).
+
+## Pokémon Showdown
+
+Pokémon Showdown is a free battle simulator that runs in the browser, and many VGC players practice there. It ran Regulation E under the format id `gen9vgc2023regulatione`.
+
+Games on Showdown are rated ladder games, unrated games or tournament games. On the ladder, every new account starts at a rating of 1000, which goes up with wins and down with losses. Anyone can open an account, so one person can play on several.
+
+A finished game can be saved as a public **replay**, a page that plays the battle back move by move. This project's data is 10,278 of those replays.
+
+## Forms
+
+Some Pokémon come in forms that play differently, and Showdown names each with a hyphen: Landorus and Landorus-Therian, or Ogerpon's four masks (Ogerpon, Ogerpon-Wellspring, Ogerpon-Hearthflame and Ogerpon-Cornerstone). The project keeps these apart. Other forms only change the look, like Vivillon's wing patterns, and the project merges them.
+
+Team preview hides a few forms. Urshifu shows as `Urshifu-*` whether it's Single Strike or Rapid Strike, so the models treat both as one Pokémon.
