@@ -131,11 +131,11 @@ The command explains each column after the teams. The contributions don't add up
 
 ## Limitations
 
-- **No sets, and no idea which four played.** The models don't see moves, items, abilities, Tera types, natures or stat spreads, so two players with the same six but different sets look like one team. This is probably the biggest gap, though nothing here measures it. The models also don't know which four each side brought. `sets.csv.gz` records what each Pokémon showed in battle, but no model uses it yet.
-- **Player skill counts as team strength.** A strong player makes their team look strong, and the models can't tell the two apart. The similar-teams rule counts players, so 22 games of one exact six from one account count once.
-- **Accounts aren't people.** Nothing here can tell when one person plays on several accounts. The 93 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 92 times between December 7 and 23, across 27 accounts. 17 of those accounts started at 1000, the rating every new account gets, and four of them played back to back one evening without overlapping. That fits one person cycling through fresh accounts and beating beginners.
-- **Optimistic scores.** Searching for the highest-rated team rewards the model's overestimates. The example above is rated well above what its similar teams won, and on held-out games no estimate has been confirmed.
-- **A narrow window.** The data is a few weeks of public replays from one regulation, and 31% are unrated games whose players' strength is unknown. Other formats need their own replays and a new species list.
+- **No sets.** The models don't see moves, items, abilities, Tera types or stat spreads, or which four each side brought. This is probably the biggest gap, though nothing here measures it.
+- **Player skill looks like team strength.** A strong player makes their team look strong, and the models can't tell the two apart.
+- **Accounts aren't people.** Nothing here can tell when one person plays on several accounts. Teams sharing 4+ Pokémon with one six (Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom, Tornadus) won 92 of 93 games in December across 27 accounts, and 17 of those accounts started at 1000, the rating every new account gets. That looks like one person on fresh accounts beating beginners.
+- **Optimistic scores.** Searching for the top-rated team rewards the model's overestimates, and no estimate has been confirmed on held-out games.
+- **A narrow window.** A few weeks of public replays from one regulation, 31% of them unrated.
 
 ## Project layout
 
