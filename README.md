@@ -215,7 +215,7 @@ data/processed/     the clean match table and the revealed sets
 data/output/        the 2023 species list, used for the Species Clause
 results/            evaluation output, as Markdown and JSON
 models/             trained models, written by `train` (not committed)
-docs/               VGC basics
+docs/               VGC basics and the data details
 legacy/             the 2023 notebooks and the files they read and wrote
 ```
 
