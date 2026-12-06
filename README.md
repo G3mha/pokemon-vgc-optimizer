@@ -163,6 +163,8 @@ Predicting the winner from team preview, with all the training data:
 | **synergy** | **58.2%** | **0.665** | **0.623** | **56.6%** | **0.683** | **0.587** |
 | siamese | 54.7% | 0.690 | 0.567 | 53.2% | 0.693 | 0.541 |
 
+Lower log loss is better. It averages -ln of the chance the model gave the actual winner, so a confident wrong guess costs the most, and always saying 50% scores 0.693. AUC is the chance that a match player 1 won got a higher predicted chance than a match player 1 lost, so 0.5 is a coin flip.
+
 Accuracy has a 95% interval of about ±2.2 points at this test size. To compare models more finely, `evaluate` computes each model's **gain**: the better baseline's log loss on each test match minus the model's, averaged over the test set. A positive gain means the model predicted better than the baseline. Bootstrapping whole matchups gives the gain a 95% interval, and a gain is **clear of zero** when that whole interval is on one side of zero.
 
 - On the matchup split, `synergy` is the only model whose gain over the `winrate` baseline is clear of zero: 0.020, 95% interval 0.012 to 0.029. Over five random matchup splits (the last table in `results/evaluation.md`), its gain ranged from 0.012 to 0.024 and was clear of zero every time. `bradley_terry` (0.001, -0.002 to 0.005) isn't, and `siamese` does slightly worse (-0.005, -0.010 to -0.000).
