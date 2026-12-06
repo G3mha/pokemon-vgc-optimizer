@@ -63,8 +63,8 @@ def cmd_evaluate(args):
             "\n### Predicting the winner from team preview\n\n",
             (
                 f"The gain columns compare each model's per-match log loss with the better baseline on this split "
-                f"(`{info['best_baseline']}`). Positive means fewer bits lost. The 95% interval comes from 2,000 "
-                "bootstrap resamples of whole matchups.\n\n"
+                f"(`{info['best_baseline']}`). Positive means the model predicted better than the baseline. "
+                "The 95% interval comes from 2,000 bootstrap resamples of whole matchups.\n\n"
             ),
             markdown(scores),
             "\n\n### Each model's top team, checked against held-out matches\n\n",
