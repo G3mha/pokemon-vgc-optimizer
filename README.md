@@ -59,19 +59,12 @@ Usernames, chat and nicknames aren't kept. Each player's Showdown id is stored a
 
 ## What changed from the 2023 notebooks
 
-The notebooks reported 56% and 60% test accuracy and produced teams like Typhlosion, Morpeko, Ambipom, Toxicroak, Pichu and Quagsire. Four problems were behind that:
+The notebooks reported 56% and 60% test accuracy and produced teams like Typhlosion, Morpeko, Ambipom, Toxicroak, Pichu and Quagsire. Four bugs were behind that:
 
-1. **Names were cut at the first hyphen.** The scraper's regex stopped at `-`, so Chi-Yu, Chien-Pao, Ting-Lu and Wo-Chien became "Chi", "Chien", "Ting" and "Wo". Every form merged into its base too: the four Ogerpon masks, Landorus-Therian and Landorus, all the Rotom forms. Replay ids and dates weren't saved, and re-running the scraper appended to the same CSV, which left 560 exact duplicate rows.
-2. **The search maximized the losing score.** The label was `winner - 1`, which is 1 when player 2 won. A network called `judge` scored each team, and the model's output was `judge(p1) - judge(p2)`. Training made a high judge score mean "this team loses," and the genetic search maximized it. The search also stored teams as floats, so it could produce Pokémon ids that don't exist and the same Pokémon twice (the 2023 output has two Morpeko).
-3. **The two compared models were one model.** The notebook's `model` and `model_stratified` wrapped the same `judge`, so training the second continued from the first's weights.
-4. **The test set leaked.** The split was by row, so a matchup (the same two teams, whichever side each was on) played more than once could land on both sides. Re-running the notebook's own split on its CSV, 287 of the 2,877 test rows (10.0%) had the same matchup in training, and 182 of those were identical rows. So the 56% and 60% were partly measured on games the model had trained on.
-
-Here's what replaced each:
-
-1. Team-preview names keep their forms (`Ogerpon-Hearthflame`, `Chi-Yu`, `Tauros-Paldea-Aqua`). Every match keeps its replay id and start time, and duplicates are removed.
-2. Every model is trained on "did player 1 win," so a higher strength always means more likely to win. A test checks this for each model. The search works on integer ids and only builds teams of six distinct, legal species.
-3. Each model is a fresh object with its own parameters. A test trains several in a row and checks the first one's weights don't change.
-4. Splits hold out whole matchups, and the code checks no matchup is on both sides. Results also come from a split that tests on the most recent games and one that tests on players never seen in training.
+1. **Names were cut at the first hyphen.** The scraper's regex stopped at `-`, so Chi-Yu, Chien-Pao, Ting-Lu and Wo-Chien became "Chi", "Chien", "Ting" and "Wo", and every form merged into its base: the four Ogerpon masks, Landorus-Therian and Landorus, all the Rotom forms. Replay ids and dates weren't saved, and re-running the scraper appended to the same CSV, which left 560 exact duplicate rows. Now names keep their forms, every match keeps its replay id and start time, and duplicates are removed.
+2. **The search maximized the losing score.** The label was `winner - 1`, which is 1 when player 2 won. A network called `judge` scored each team, and the model's output was `judge(p1) - judge(p2)`. So training made a high judge score mean "this team loses," and the genetic search maximized it. The search also stored teams as floats, so it could produce Pokémon ids that don't exist and the same Pokémon twice (the 2023 output has two Morpeko). Now every model predicts "did player 1 win," a test checks that a higher strength means more likely to win, and the search only builds teams of six distinct, legal species.
+3. **The two compared models were one model.** The notebook's `model` and `model_stratified` wrapped the same `judge`, so training the second continued from the first's weights. Now each model is a fresh object with its own parameters.
+4. **The test set leaked.** The split was by row, so a matchup (the same two teams, whichever side each was on) played more than once could land on both sides. Re-running the notebook's own split on its CSV, 287 of the 2,877 test rows (10.0%) had the same matchup in training. So the 56% and 60% were partly measured on games the model had trained on. Now splits hold out whole matchups, and two more splits test on the latest games and on players never seen in training.
 
 ## Models
 
