@@ -219,7 +219,7 @@ docs/               VGC basics
 legacy/             the 2023 notebooks and the files they read and wrote
 ```
 
-The two notebooks in `legacy/` are the original 2023 coursework (Insper, Machine Learning, Prof. Fabio Ayres). They're kept as they were for reference, with their saved outputs. Their input and output files sit next to them in `legacy/data/`, so the notebooks' relative paths still work, and `legacy/data/output/matches.csv` is their lossy match table. The species list is the exception: `vgc` reads it, so it stays at `data/output/pokemon_regE.txt`, and the scraper notebook writes a fresh copy to `legacy/data/output/` when run. `legacy/project_summary.pdf` is the hand-drawn design sketch for the 2023 judge and genetic search. `vgc/` replaces all of it, and the TensorFlow and Jupyter setup the notebooks needed is no longer part of `requirements.txt`.
+[`legacy/README.md`](./legacy/README.md) explains the 2023 notebooks and the files next to them.
 
 ## Contributors
 
