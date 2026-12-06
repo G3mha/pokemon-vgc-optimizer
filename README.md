@@ -25,7 +25,7 @@ python -m vgc recommend   # search for teams
 python -m pytest          # 28 tests
 ```
 
-None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below. A GitHub Actions job ([`reproduce.yml`](./.github/workflows/reproduce.yml)) checks this on every push: it rebuilds everything on Linux and fails if any committed file changes.
+None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below. A GitHub Actions job ([`reproduce.yml`](./.github/workflows/reproduce.yml)) checks the data and `results/` on every push: it rebuilds them on Linux and fails if any committed file changes.
 
 Lock in Pokémon you want, rule out ones you don't, or pick another model:
 
@@ -70,7 +70,7 @@ What `prepare` does on the way:
 - Stops if a team contains a Pokémon banned in Regulation E (restricted legendaries and mythicals).
 - Drops 21 games played with custom rules (Tera Type Preview, Protean Palace, which gives every Pokémon Protean, Scalemons, and a few more), since they aren't Regulation E as the ladder played it. It also drops 62 that ended in a forfeit at team preview, before any Pokémon was sent out, since the teams never played.
 
-That leaves 10,026 matches with 516 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07. 9,854 of them (98%) are from December 2023, because Showdown's search now returns few older replays. So this is the end of Regulation E's run, after Indigo Disk came out, and not the whole format. The matches come from 7,037 accounts. Half played once, and the busiest 10% brought 40% of all teams.
+That leaves 10,026 matches with 516 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07. 9,854 of them (98%) are from December 2023, because Showdown's search now returns few older replays. So the data shows the last few weeks of Regulation E on Showdown. October and November are barely in it. The matches come from 7,037 accounts. Half played once, and the busiest 10% brought 40% of all teams.
 
 To study stronger players only, `python -m vgc prepare --min-elo 1300` keeps rated games where both players started at 1,300 or higher. Unrated games are dropped too, since there's no rating to check. It rewrites `data/processed/matches.csv`, so `evaluate`, `train` and `recommend` all use the filtered set until you run plain `prepare` again. At 1,300 it keeps 1,927 matches, dropping 3,076 unrated games and 5,023 with a player below 1,300. On those, `synergy`'s gain over the best baseline is clear of zero only on the time split (0.021, 95% interval 0.005 to 0.037). On the matchup and size-matched splits it isn't, and on the player split it's clearly worse (-0.031, -0.049 to -0.015). At 1,600 only 89 matches remain, too few for any team to meet the recommendation rules, and `evaluate` reports that in place of a team.
 
@@ -92,7 +92,7 @@ Who owns a revealed item or ability isn't always the Pokémon on the line. `-dam
 
 The models don't use this table yet. It's recorded during the battle, so a Pokémon that fainted early shows less, and using it to predict the winner would leak the outcome.
 
-`data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii. It's used to group forms for the Species Clause. It predates Indigo Disk, so 12 species Showdown allowed by December (Incineroar, Walking Wake, Comfey, Kingdra, the Sinnoh starters and Perrserker) aren't on it. `prepare` lists them.
+`data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii in November 2023. It's used to group forms for the Species Clause. Eleven species in the replays aren't on it: Comfey, Kingdra, Perrserker, Walking Wake, and seven from the Sinnoh starter lines (Grotle, Torterra, Monferno, Infernape, Piplup, Prinplup and Empoleon). `prepare` lists them.
 
 ## What changed from the 2023 notebooks
 
@@ -144,7 +144,7 @@ Predicting the winner from team preview, with all the training data:
 | **synergy** | **58.2%** | **0.665** | **0.623** | **56.6%** | **0.683** | **0.587** |
 | siamese | 54.7% | 0.690 | 0.567 | 53.2% | 0.693 | 0.541 |
 
-Accuracy has a 95% interval of about ±2.2 points at this test size. To compare models fairly, `evaluate` also takes each model's per-match log loss minus the better baseline's and bootstraps whole matchups:
+Accuracy has a 95% interval of about ±2.2 points at this test size. To compare models more finely, `evaluate` computes each model's **gain**: the better baseline's log loss on each test match minus the model's, averaged over the test set. A positive gain means the model predicted better than the baseline. Bootstrapping whole matchups gives the gain a 95% interval, and a gain is **clear of zero** when that whole interval is on one side of zero.
 
 - On the matchup split, `synergy` is the only model whose gain over the `winrate` baseline is clear of zero: 0.020, 95% interval 0.012 to 0.029. Over five random matchup splits (the last table in `results/evaluation.md`), its gain ranged from 0.012 to 0.024 and was clear of zero every time. `bradley_terry` (0.001, -0.002 to 0.005) isn't, and `siamese` does slightly worse (-0.005, -0.010 to -0.000).
 - On the time split nothing clearly beats the `popularity` baseline. `synergy` gains 0.008 (-0.003 to 0.019), and every other model's interval includes zero.
@@ -227,7 +227,7 @@ Every Pokémon the search may pick on its own appeared in at least 100 teams (`-
 
 ## Limitations
 
-- **No moves, items, abilities, Tera types, natures or stat spreads.** Two players with the same six can run completely different sets, and the model sees them as one team. This is the biggest gap, and it's why accuracy tops out near 58%.
+- **No moves, items, abilities, Tera types, natures or stat spreads.** Two players with the same six can run completely different sets, and the model sees them as one team. This is probably the biggest gap, though nothing here measures it.
 - **Team preview, not the four brought.** Each side picks four of its six after seeing the other team, and the models never see which four. `sets.csv.gz` records the four that were sent out, but no model uses it yet.
 - **Hidden forms.** Team preview shows `Urshifu-*` for both Single Strike and Rapid Strike, so the models treat them as one Pokémon, and the same goes for the Greninja forms. `sets.csv.gz` has the real form whenever it was sent out.
 - **Player skill counts as team strength, and accounts aren't people.** A strong player makes their team look strong, and `synergy` does no better than the win-rate baseline on accounts it never saw (see Results). The player split and the player-based evidence rule handle what account ids can show. For example, all 22 games of one exact six (Annihilape, Maushold, Regieleki, Rillaboom, Tornadus, Urshifu) came from one account, and now count once. They can't handle one person on several accounts. The 93 teams sharing 4+ Pokémon with Flutter Mane, Garganacl, Maushold, Ogerpon-Cornerstone, Rillaboom and Tornadus won 92 times between December 7 and 23, across 27 accounts. 17 of those accounts started at 1000, the rating every new account gets, most played 1 to 4 games, and on December 22 four of them played back to back between 20:12 and 21:21 without overlapping. That fits one person cycling fresh accounts and beating beginners, and each account gets its own hash. Half of rated games include a player below 1,172, and 6.6% include an account at exactly 1000.
@@ -252,7 +252,7 @@ results/            evaluation output
 legacy/             the 2023 notebooks and the files they read and wrote
 ```
 
-The two notebooks in `legacy/` are the original 2023 coursework (Insper, Machine Learning, Prof. Fabio Ayres). They're kept as they were for reference, with their saved outputs. Their input and output files sit next to them in `legacy/data/`, so the notebooks' relative paths still point at the right files, and `legacy/data/output/matches.csv` is their lossy match table. `legacy/project_summary.pdf` is the hand-drawn design sketch for the 2023 judge and genetic search. `vgc/` replaces all of it, and the TensorFlow and Jupyter setup the notebooks needed is no longer part of `requirements.txt`.
+The two notebooks in `legacy/` are the original 2023 coursework (Insper, Machine Learning, Prof. Fabio Ayres). They're kept as they were for reference, with their saved outputs. Their input and output files sit next to them in `legacy/data/`, so the notebooks' relative paths still work, and `legacy/data/output/matches.csv` is their lossy match table. The species list is the exception: `vgc` reads it, so it stays at `data/output/pokemon_regE.txt`, and the scraper notebook writes a fresh copy to `legacy/data/output/` when run. `legacy/project_summary.pdf` is the hand-drawn design sketch for the 2023 judge and genetic search. `vgc/` replaces all of it, and the TensorFlow and Jupyter setup the notebooks needed is no longer part of `requirements.txt`.
 
 ## Contributors
 
