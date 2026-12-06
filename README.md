@@ -61,10 +61,10 @@ Usernames, chat and nicknames aren't kept. Each player's Showdown id is stored a
 
 The notebooks reported 56% and 60% test accuracy and produced teams like Typhlosion, Morpeko, Ambipom, Toxicroak, Pichu and Quagsire. Four bugs were behind that:
 
-1. **Names were cut at the first hyphen.** The scraper's regex stopped at `-`, so Chi-Yu, Chien-Pao, Ting-Lu and Wo-Chien became "Chi", "Chien", "Ting" and "Wo", and every form merged into its base: the four Ogerpon masks, Landorus-Therian and Landorus, all the Rotom forms. Replay ids and dates weren't saved, and re-running the scraper appended to the same CSV, which left 560 exact duplicate rows. Now names keep their forms, every match keeps its replay id and start time, and duplicates are removed.
-2. **The search maximized the losing score.** The label was `winner - 1`, which is 1 when player 2 won. A network called `judge` scored each team, and the model's output was `judge(p1) - judge(p2)`. So training made a high judge score mean "this team loses," and the genetic search maximized it. The search also stored teams as floats, so it could produce Pokémon ids that don't exist and the same Pokémon twice (the 2023 output has two Morpeko). Now every model predicts "did player 1 win," a test checks that a higher strength means more likely to win, and the search only builds teams of six distinct, legal species.
-3. **The two compared models were one model.** The notebook's `model` and `model_stratified` wrapped the same `judge`, so training the second continued from the first's weights. Now each model is a fresh object with its own parameters.
-4. **The test set leaked.** The split was by row, so a matchup (the same two teams, whichever side each was on) played more than once could land on both sides. Re-running the notebook's own split on its CSV, 287 of the 2,877 test rows (10.0%) had the same matchup in training. So the 56% and 60% were partly measured on games the model had trained on. Now splits hold out whole matchups, and two more splits test on the latest games and on players never seen in training.
+1. **Names were cut at the first hyphen**, so Chi-Yu became "Chi" and the four Ogerpon masks merged into one. Re-running the scraper also left 560 duplicate rows. Names now keep their forms, and duplicates are removed.
+2. **The search maximized the losing score.** The label was 1 when player 2 won, but the model scored player 1's team minus player 2's. So training taught it that a high score means "this team loses," and the genetic search maximized that score. It could also return Pokémon ids that don't exist and the same Pokémon twice (the 2023 output has two Morpeko). Every model now predicts "did player 1 win," and the search only builds teams of six distinct, legal species.
+3. **The two compared models were one model.** The notebook's two models shared one network, so training the second continued from the first's weights. Each model now starts from scratch.
+4. **The test set leaked.** The split was by row, so 10% of test rows had the same matchup (the same two teams, on either side) in training. So the 56% and 60% were partly measured on games the model had trained on. Splits now hold out whole matchups.
 
 ## Models
 
@@ -76,7 +76,7 @@ Every model gives a team a strength `f`, and the chance team A beats team B is `
 | `winrate` | Baseline. The average win rate of the six, pulled toward 50% by 20 pseudo-games. Its scale is fit on out-of-fold rates, because a Pokémon's in-sample rate already contains the result it's predicting. |
 | `bradley_terry` | Logistic regression on which Pokémon each side brought. Strength is the sum of six learned weights. L2 strength is picked by 5-fold cross-validation over matchup groups. |
 | `synergy` | `bradley_terry` plus one weight for each pair of teammates seen together at least 30 times, so cores like Dondozo + Tatsugiri can be worth more than their parts. |
-| `siamese` | The 2023 neural judge with the label fixed, rebuilt in NumPy: embed each Pokémon, average the six, one 16-unit ReLU layer, one output. |
+| `siamese` | The 2023 neural network with the label fixed, rebuilt in NumPy: embed each Pokémon, average the six, one 16-unit ReLU layer, one output. |
 
 `recommend` runs a genetic search that maximizes the chosen model's strength. Every team it returns has six distinct species (the Species Clause, so no two Ogerpon masks), only Pokémon that appear in the replays and aren't banned in Regulation E, every `--lock` and no `--exclude`.
 
