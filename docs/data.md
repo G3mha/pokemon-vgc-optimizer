@@ -38,7 +38,7 @@ What `prepare` does on the way:
 - Stops if a team contains a Pokémon banned in Regulation E (restricted legendaries and mythicals).
 - Drops 21 games played with custom rules (Tera Type Preview, Protean Palace, which gives every Pokémon Protean, Scalemons, and a few more), since they aren't Regulation E as the ladder played it. It also drops 62 that ended in a forfeit at team preview, before any Pokémon was sent out, since the teams never played.
 
-That leaves 10,026 matches with 516 distinct Pokémon and forms.
+That leaves 10,026 matches with 516 distinct Pokémon and forms, played from 2023-09-23 to 2024-01-07 by 7,037 accounts. Half the accounts played once, and the busiest 10% brought 40% of all teams.
 
 `data/output/pokemon_regE.txt` is the species list the 2023 notebook scraped from Serebii in November 2023. It's used to group forms for the Species Clause. Eleven species in the replays aren't on it: Comfey, Kingdra, Perrserker, Walking Wake, and seven from the Sinnoh starter lines (Grotle, Torterra, Monferno, Infernape, Piplup, Prinplup and Empoleon). `prepare` lists them.
 

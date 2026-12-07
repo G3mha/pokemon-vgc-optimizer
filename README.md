@@ -49,13 +49,13 @@ python -m vgc train --model synergy && python -m vgc recommend --model synergy
 
 ## Data
 
-`data/raw/regE_replays.jsonl.gz` (3.5 MB) holds all 10,278 public `gen9vgc2023regulatione` replays that Showdown's replay search returned on 2026-12-04. `python -m vgc prepare` drops the 252 that weren't standard Regulation E games, such as teams of fewer than six, custom rules and forfeits at team preview. It writes the rest to `data/processed/matches.csv`, one row per battle with the replay id, start time, both players' ratings, both teams and the winner.
+`data/raw/regE_replays.jsonl.gz` (3.5 MB) holds the 10,278 public Regulation E replays that Showdown's replay search returned on 2026-12-04. `python -m vgc prepare` drops 252 that weren't standard Regulation E games and writes the other 10,026 to `data/processed/matches.csv`, one row per battle.
 
-That leaves 10,026 matches played from 2023-09-23 to 2024-01-07. 98% are from December 2023, because Showdown's search now returns few older replays. So the data mostly shows the last few weeks of Regulation E on Showdown. The matches come from 7,037 accounts. Half played once, and the busiest 10% brought 40% of all teams.
+98% of those matches are from December 2023, because Showdown's search now returns few older replays. So the data mostly shows the last few weeks of Regulation E.
 
-Usernames, chat and nicknames aren't kept. Each player's Showdown id is stored as a 12-character SHA-256 hash, which only groups matches by player. It doesn't make anyone anonymous, since the replay id opens the public replay, usernames included.
+Usernames, chat and nicknames aren't kept, and each player's Showdown id is stored as a hash. The hash only groups matches by player. It doesn't make anyone anonymous, since the replay id opens the public replay.
 
-[`docs/data.md`](./docs/data.md) has the column list, every filter with its count, the moves, items and abilities each Pokémon showed in battle (`data/processed/sets.csv.gz`), and a `--min-elo` option for studying stronger players only.
+[`docs/data.md`](./docs/data.md) has the columns, every filter with its count, the moves and items each Pokémon showed in battle, and a `--min-elo` option for stronger players only.
 
 ## What changed from the 2023 notebooks
 
