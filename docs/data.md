@@ -14,6 +14,8 @@ This page covers what the replay snapshot holds, what `python -m vgc prepare` do
 
 Usernames, chat and nicknames aren't kept. Each nickname in a battle line is replaced by the species it belongs to. The hash only groups matches by player. It doesn't make anyone anonymous, since the replay id opens the public replay, usernames included. The hashes and battle lines were added in a second download on 2026-12-05, and every replay's contents matched the first.
 
+`python -m vgc collect --force` downloads the replays again and replaces the snapshot. Showdown deletes replays over time, so a new download won't match this one exactly.
+
 ## matches.csv
 
 `prepare` turns the snapshot into `data/processed/matches.csv`, one row per battle:

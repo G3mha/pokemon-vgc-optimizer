@@ -30,22 +30,13 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python -m vgc prepare     # replay snapshot -> data/processed/matches.csv
-python -m vgc evaluate    # train every model on held-out splits -> results/evaluation.md
-python -m vgc train       # fit the default model on every match -> models/
+python -m vgc evaluate    # compare every model on held-out games -> results/evaluation.md
+python -m vgc train       # fit synergy (or --model <name>) on every match -> models/
 python -m vgc recommend   # search for teams
-python -m pytest          # 28 tests
-```
-
-None of these touch the network. The replays are already in the repo, and every step is seeded, so a fresh checkout gives the same matches, metrics and teams that are written below. A GitHub Actions job ([`reproduce.yml`](./.github/workflows/reproduce.yml)) checks the data and `results/` on every push: it rebuilds them on Linux and fails if any committed file changes.
-
-Lock in Pokémon you want, rule out ones you don't, or pick another model:
-
-```bash
 python -m vgc recommend --lock Dondozo --lock Tatsugiri --exclude "Flutter Mane"
-python -m vgc train --model synergy && python -m vgc recommend --model synergy
 ```
 
-`python -m vgc collect --force` downloads the replays again and replaces the snapshot. You don't need it, and Showdown deletes replays over time, so a new download won't match this one exactly.
+None of these touch the network. The replays are in the repo and every step is seeded, so you get the same matches, metrics and teams shown below. On every push, CI ([`reproduce.yml`](./.github/workflows/reproduce.yml)) runs the tests (`python -m pytest`), reruns the pipeline and fails if any committed file changes.
 
 ## Data
 
