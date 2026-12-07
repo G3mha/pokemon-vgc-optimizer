@@ -72,13 +72,15 @@ Every model gives a team a strength `f`, and the chance team A beats team B is `
 
 | Model | How it scores a team |
 | --- | --- |
-| `popularity` | Baseline. The average log usage of the six in the training games. |
-| `winrate` | Baseline. The average win rate of the six, pulled toward 50% by 20 pseudo-games. Its scale is fit on out-of-fold rates, because a Pokémon's in-sample rate already contains the result it's predicting. |
-| `bradley_terry` | Logistic regression on which Pokémon each side brought. Strength is the sum of six learned weights. L2 strength is picked by 5-fold cross-validation over matchup groups. |
+| `popularity` | Baseline. The average log usage of the six in training. |
+| `winrate` | Baseline. The average win rate of the six, pulled toward 50%. |
+| `bradley_terry` | Logistic regression on which Pokémon each side brought. Strength is the sum of six learned weights. |
 | `synergy` | `bradley_terry` plus one weight for each pair of teammates seen together at least 30 times, so cores like Dondozo + Tatsugiri can be worth more than their parts. |
-| `siamese` | The 2023 neural network with the label fixed, rebuilt in NumPy: embed each Pokémon, average the six, one 16-unit ReLU layer, one output. |
+| `siamese` | The 2023 neural network with the label fixed, rebuilt in NumPy. |
 
-`recommend` runs a genetic search that maximizes the chosen model's strength. Every team it returns has six distinct species (the Species Clause, so no two Ogerpon masks), only Pokémon that appear in the replays and aren't banned in Regulation E, every `--lock` and no `--exclude`.
+How each one is fit is in [`vgc/models.py`](./vgc/models.py).
+
+`recommend` runs a genetic search that maximizes the chosen model's strength. Every team it returns has six distinct species (the Species Clause), only Pokémon that appear in the replays and aren't banned in Regulation E, every `--lock` and no `--exclude`.
 
 ## Results
 
